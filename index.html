@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5f2">
+<title>Moody — powered by ADL</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<style>
+:root{--bg:#f7f5f2;--card:#fff;--soft:#efede7;--sage:#7a9b8e;--sage2:#638276;--slate:#6c849a;--ink:#2d3134;--muted:#687078;--line:#dfdbd2;--danger:#b85c5c;--radius:16px;--shadow:0 8px 28px #2d31340c}
+[data-theme="dark"]{--bg:#181b1e;--card:#22262a;--soft:#2b3036;--sage:#7a9b8e;--sage2:#8fb3a5;--slate:#7f9bb3;--ink:#eef1f4;--muted:#9aa3ad;--line:#343a40;--danger:#d46a6a}
+[data-theme="lavender"]{--bg:#f5f3f8;--card:#ffffff;--soft:#ece8f2;--sage:#8577a6;--sage2:#6e608f;--slate:#6c849a;--ink:#2c2836;--muted:#6d677a;--line:#dfd9e8;--danger:#b85c5c}
+html{overflow-y:scroll}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:12px max(16px,calc((100% - 1050px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:800;font-size:1.25rem;line-height:1.1}.brand small{display:block;color:var(--slate);font-size:.7rem;letter-spacing:.08em}
+.header-actions{display:flex;align-items:center;gap:8px}.status{font-size:.75rem;color:var(--muted)}
+main{max-width:1050px;margin:24px auto;padding:0 16px 80px}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}.sidebar{position:sticky;top:78px;align-self:start}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:14px}
+h1,h2,h3,p{margin-top:0}h1{font-size:1.55rem}h2{font-size:1.2rem;margin-bottom:5px}h3{font-size:1rem}.muted,.sub{color:var(--muted)}.sub{font-size:.9rem;margin-bottom:16px}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:650;background:var(--sage);color:white}.btn:hover{background:var(--sage2)}.btn.secondary{background:var(--slate)}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.danger{background:var(--danger)}.btn.small{padding:5px 10px;font-size:.82rem}.btn.full{width:100%}.btn.active-toggle{background:#eaf1ed;border-color:var(--sage);color:#2d3134}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink);outline:none}input:focus,textarea:focus{border-color:var(--sage)}textarea{resize:vertical;min-height:84px}
+.field{margin:12px 0}.field label{display:block;font-weight:650;font-size:.86rem;margin-bottom:5px}
+.nav{display:grid;gap:6px}.nav button{text-align:left;border:0;background:transparent;border-radius:10px;padding:10px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}.nav button.active,.nav button:hover{background:#eaf1ed;color:#2d3134}
+.screen{display:none}.screen.active{display:block}.gita{background:var(--soft);border-left:4px solid var(--sage);padding:16px;border-radius:12px;margin-bottom:18px;font-style:italic}
+.emotions{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}.emotion{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:13px;text-align:left;transition:.15s;color:var(--ink)}.emotion.selected{background:#eaf1ed;border-color:var(--sage);color:#2d3134;box-shadow:0 0 0 2px #7a9b8e33}.emotion b{display:block}.emotion span{font-size:.8rem;color:var(--muted)}
+.profile-head{display:flex;align-items:center;gap:14px}.avatar{width:58px;height:58px;border-radius:50%;object-fit:cover;background:var(--soft);border:2px solid var(--line);flex-shrink:0}.avatar.sm{width:38px;height:38px}.avatar.lg{width:84px;height:84px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:999px}.tabs button.active{background:#eaf1ed;border-color:var(--sage);color:#2d3134}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}
+.person,.post,.message{border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0;background:var(--card);color:var(--ink)}
+.person{display:flex;align-items:center;gap:10px;cursor:pointer;transition:.12s}.person:hover{border-color:var(--sage)}
+.person .details{flex:1;min-width:0}.person p{margin:0;font-size:.8rem;color:var(--muted)}
+.feed-media{max-width:100%;max-height:420px;border-radius:12px;display:block;margin-top:10px}.post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chat-window{height:390px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;position:relative}
+.message{max-width:82%;margin:0;align-self:flex-start;position:relative;user-select:none;transition:.12s}.message.mine{align-self:flex-end;background:#eaf1ed;border-color:#cbdcd3;color:#2d3134}
+.message.selected-msg{outline:2px solid var(--sage);background:#dbe9e1!important;color:#2d3134!important}
+.message small{display:block;color:var(--muted);font-size:.72rem}.fwd-tag{font-size:.72rem;font-style:italic;color:var(--muted);margin-bottom:3px;display:block}
+.composer{display:flex;gap:6px;margin-top:10px;align-items:center;flex-wrap:wrap}.composer input{flex:1;min-width:140px}.composer label{border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hidden{display:none!important}.empty{text-align:center;padding:24px;color:var(--muted)}.divider{height:1px;background:var(--line);margin:14px 0}
+.modal{position:fixed;inset:0;background:#20262988;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}.modal-box{background:var(--card);color:var(--ink);border-radius:16px;padding:22px;max-width:520px;width:100%;max-height:85vh;overflow:auto;border:1px solid var(--line)}
+.menu-wrap{position:relative;display:inline-block}.menu-drop{position:absolute;right:0;top:100%;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:175px;z-index:35;overflow:hidden}.menu-drop button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:9px 13px;font-size:.86rem}.menu-drop button:hover{background:var(--soft)}
+.badge{background:var(--sage);color:#fff;border-radius:999px;padding:1px 7px;font-size:.74rem;font-weight:700}.online-dot{color:#3c9d68;font-weight:600;font-size:.78rem}.typing-txt{color:var(--sage);font-style:italic;font-size:.78rem}
+.status-strip{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 10px;min-height:84px}
+.status-item{text-align:center;cursor:pointer;flex-shrink:0;width:72px}.status-ring{width:56px;height:56px;border-radius:50%;padding:2px;border:2.5px solid var(--sage);margin:0 auto 4px}.status-ring.seen{border-color:var(--line)}.status-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.toast-banner{position:fixed;bottom:18px;right:18px;z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--sage);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow);max-width:320px;cursor:pointer}
+.sel-bar{background:var(--soft);border:1px solid var(--sage);border-radius:12px;padding:8px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:20px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.sidebar{position:static}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.sidebar .card{padding:10px}.sidebar .profile-summary{display:none}.grid2{grid-template-columns:1fr}main{margin-top:14px}.chat-window{height:55vh}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Moody <small>POWERED BY ADL</small></div>
+  <div class="header-actions">
+    <span id="connection" class="status">Connecting…</span>
+    <button type="button" class="btn small" id="install-app-btn">📲 Install App</button>
+    <button type="button" class="btn ghost small" id="notif-perm-btn">🔔 Alerts</button>
+    <button type="button" class="btn ghost small" id="theme-toggle">◐ Theme</button>
+    <button type="button" class="btn ghost small" id="admin-open">ADL Admin</button>
+  </div>
+</header>
+<main>
+<section id="auth-screen" class="screen active">
+  <div class="card" style="max-width:560px;margin:5vh auto">
+    <div class="gita">“Pain and pleasure are passing seasons. They arrive, they fade; stand steady through both.”<br><b>— Bhagavad Gita 2.14</b></div>
+    <h1>A calm space to connect.</h1>
+    <p class="sub">Create an account to share, write, and talk. Your email is never displayed on your public profile.</p>
+    <div class="tabs">
+      <button type="button" class="active" data-auth-tab="signup">Create account</button>
+      <button type="button" data-auth-tab="login">Sign in</button>
+    </div>
+    <div id="signup-fields">
+      <div class="field"><label>Display name</label><input id="signup-name" maxlength="30" placeholder="What should people call you?"></div>
+    </div>
+    <div class="field"><label>Email address</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+    <div class="field"><label>Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters"></div>
+    <button type="button" class="btn full" id="auth-submit">Create account</button>
+    <button type="button" class="btn ghost small full" id="forgot-pass" style="margin-top:8px">Forgot password?</button>
+    <p id="auth-error" class="muted" style="color:var(--danger);margin-top:10px" role="status"></p>
+    <p class="muted" style="font-size:.78rem">By continuing, you agree to treat other members with care. Moody is a peer-support space, not emergency or professional mental-health care.</p>
+  </div>
+</section>
+
+<div id="app-shell" class="layout hidden">
+  <aside class="sidebar">
+    <div class="card">
+      <div class="profile-head profile-summary">
+        <img id="side-avatar" class="avatar" alt="Your profile picture">
+        <div><b id="side-name">Member</b><div class="muted" style="font-size:.78rem">Your Moody profile</div></div>
+      </div>
+      <div class="divider"></div>
+      <nav class="nav">
+        <button type="button" data-screen="home" class="active"><span>♡ Home</span></button>
+        <button type="button" data-screen="people"><span>◎ People</span></button>
+        <button type="button" data-screen="messages"><span>✉ Messages</span><span id="nav-unread-badge" class="badge hidden">0</span></button>
+        <button type="button" data-screen="feed"><span>✎ Writings & reels</span></button>
+        <button type="button" data-screen="profile"><span>◉ My profile</span><span id="nav-req-badge" class="badge hidden">0</span></button>
+        <button type="button" data-screen="feelings"><span>☁ Feelings & exercises</span></button>
+      </nav>
+      <div class="divider"></div>
+      <button type="button" class="btn ghost full small" id="signout">Sign out</button>
+    </div>
+  </aside>
+
+  <div>
+    <section id="screen-home" class="screen active">
+      <div class="card">
+        <div class="row between wrap">
+          <h2 style="margin:0">24h Status updates</h2>
+          <button type="button" class="btn small" id="open-status-create">+ Add status</button>
+        </div>
+        <div id="status-strip" class="status-strip" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h1>Welcome to Moody</h1>
+        <p class="sub">A gentle place to express yourself, find community, and listen without judgement.</p>
+        <div class="gita">You do not have to carry everything alone. Take a breath, then take one small step.</div>
+        <div class="grid2">
+          <button type="button" class="btn" data-goto="people">Find people</button>
+          <button type="button" class="btn secondary" data-goto="feed">Explore the feed</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>How are you feeling today?</h2>
+        <div id="home-emotions" class="emotions"></div>
+        <button type="button" id="save-feeling" class="btn" style="margin-top:12px">Save my feeling</button>
+        <span id="feeling-status" class="muted" style="margin-left:10px;font-size:.85rem"></span>
+      </div>
+    </section>
+
+    <section id="screen-people" class="screen">
+      <div class="card">
+        <h1>People</h1>
+        <p class="sub">Tap any member to open chat directly, or view their profile and save contacts.</p>
+        <div class="tabs">
+          <button type="button" class="active" data-people-tab="all">All members</button>
+          <button type="button" data-people-tab="contacts">Saved contacts</button>
+        </div>
+        <input id="people-search" placeholder="Search names or saved nicknames…">
+        <div id="people-list"></div>
+      </div>
+    </section>
+
+    <section id="screen-messages" class="screen">
+      <div class="card">
+        <div id="convo-header" class="row between wrap" style="margin-bottom:8px">
+          <div>
+            <h1 style="margin:0">Chats & Groups</h1>
+            <p class="sub" style="margin:0">Tap any chat to open. Latest messages slide to the top.</p>
+          </div>
+          <div class="row">
+            <button type="button" class="btn ghost small" id="toggle-archived">📦 Archived (<span id="archived-count">0</span>)</button>
+            <button type="button" class="btn small" id="open-group-create">+ New Group</button>
+          </div>
+        </div>
+        <div id="conversation-list"></div>
+        <div id="archived-list" class="hidden"></div>
+
+        <div id="private-chat" class="hidden">
+          <div class="row between wrap" style="margin-bottom:8px">
+            <div class="row" style="cursor:pointer" id="chat-header-info">
+              <img id="chat-avatar" class="avatar sm" alt="">
+              <div>
+                <b id="chat-title">Conversation</b>
+                <div id="chat-subtitle" class="muted" style="font-size:.78rem"></div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="menu-wrap">
+                <button type="button" class="btn ghost small" id="chat-menu-btn" title="Chat options">⋮</button>
+                <div id="chat-menu-drop" class="menu-drop hidden">
+                  <button type="button" id="menu-save-contact">Save / Edit contact</button>
+                  <button type="button" id="menu-group-info" class="hidden">Group members & admins</button>
+                  <button type="button" id="menu-mute-chat">Mute notifications</button>
+                  <button type="button" id="menu-archive-chat">Archive chat</button>
+                  <button type="button" id="menu-clear-chat">Clear chat</button>
+                  <button type="button" id="menu-block-chat" style="color:var(--danger)">Block user</button>
+                </div>
+              </div>
+              <button type="button" class="btn ghost small" id="close-chat">Back</button>
+            </div>
+          </div>
+
+          <div id="selection-bar" class="sel-bar hidden">
+            <span><b id="sel-count">0</b> selected</span>
+            <div class="row wrap">
+              <button type="button" class="btn ghost small" id="sel-all-btn">Select all</button>
+              <button type="button" class="btn ghost small" id="sel-forward-btn">↪ Forward</button>
+              <button type="button" class="btn ghost small" id="sel-clear-btn">Clear chat</button>
+              <button type="button" class="btn ghost small" id="sel-del-me-btn">Delete for me</button>
+              <button type="button" class="btn danger small hidden" id="sel-del-all-btn">Delete for everyone</button>
+              <button type="button" class="btn ghost small" id="sel-cancel-btn">✕</button>
+            </div>
+          </div>
+
+          <div class="chat-window" id="private-chat-window"></div>
+
+          <div id="emoji-bar" class="hidden" style="display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:var(--soft);border-radius:10px;margin-top:8px">
+            <button type="button" class="btn ghost small" data-emoji="😊">😊</button>
+            <button type="button" class="btn ghost small" data-emoji="❤️">❤️</button>
+            <button type="button" class="btn ghost small" data-emoji="🤗">🤗</button>
+            <button type="button" class="btn ghost small" data-emoji="🙏">🙏</button>
+            <button type="button" class="btn ghost small" data-emoji="😢">😢</button>
+            <button type="button" class="btn ghost small" data-emoji="🌿">🌿</button>
+            <button type="button" class="btn ghost small" data-emoji="✨">✨</button>
+            <button type="button" class="btn ghost small" data-emoji="💪">💪</button>
+            <button type="button" class="btn ghost small" data-emoji="👍">👍</button>
+            <button type="button" class="btn ghost small" data-emoji="🕊️">🕊️</button>
+          </div>
+
+          <div class="composer">
+            <label title="Send photos (up to 20 MB each)">📷<input id="chat-photo" type="file" accept="image/*" multiple hidden></label>
+            <label title="Send short video (up to 6 MB)">🎥<input id="chat-video" type="file" accept="video/*" hidden></label>
+            <button type="button" class="btn ghost small" id="emoji-toggle" title="Emojis">😊</button>
+            <button type="button" class="btn ghost small" id="voice-message" title="Record voice">🎙</button>
+            <button type="button" class="btn ghost small" id="one-time-toggle" title="Send as one-time view message">①</button>
+            <input id="private-message-input" placeholder="Write a kind message…">
+            <button type="button" class="btn" id="send-private">Send</button>
+          </div>
+          <p id="chat-status" class="muted" style="font-size:.8rem;margin:6px 0 0"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-feed" class="screen">
+      <div class="card">
+        <h1>Writings & reels</h1>
+        <p class="sub">Share a thought, a small win, a poem, or a short video.</p>
+        <textarea id="post-text" maxlength="3000" placeholder="What would you like to share?"></textarea>        <div class="row wrap" style="margin-top:9px">
+          <select id="post-kind" style="max-width:150px"><option value="writing">Writing</option><option value="reel">Reel / video</option></select>
+          <label class="btn ghost small">Add photo/video (max 6 MB)<input id="post-media" type="file" accept="image/*,video/*" hidden></label>
+          <input id="post-video-url" placeholder="Or paste video/YouTube link (optional)" style="flex:1;min-width:180px">
+          <button type="button" class="btn" id="publish-post">Publish</button>
+        </div>
+        <p id="post-status" class="muted"></p>
+      </div>
+      <div id="feed-list"></div>
+    </section>
+
+    <section id="screen-profile" class="screen">
+      <div class="card">
+        <div class="profile-head">
+          <img id="profile-avatar" class="avatar lg" alt="Profile picture">
+          <div class="grow"><h1 id="profile-name-heading">Your profile</h1><p class="muted" id="profile-bio-heading"></p></div>
+        </div>
+        <div class="tabs">
+          <button type="button" id="my-followers-btn"><span id="follower-count">0 followers</span></button>
+          <button type="button" id="my-following-btn"><span id="following-count">0 following</span></button>
+          <span style="padding:7px 10px" id="my-posts-count">0 posts</span>
+        </div>
+
+        <div id="follow-requests-box" class="card hidden" style="background:var(--soft)">
+          <h3>Pending Follow Requests</h3>
+          <div id="follow-requests-list"></div>
+        </div>
+
+        <div class="field"><label>Display name</label><input id="profile-name" maxlength="30"></div>
+        <div class="field"><label>Short bio</label><textarea id="profile-bio" maxlength="180" placeholder="A little about you…"></textarea></div>
+        <div class="field"><label>Profile picture</label><input id="profile-photo" type="file" accept="image/*"></div>
+
+        <div class="divider"></div>
+        <h3>Privacy Controls</h3>
+        <div class="field">
+          <label class="row"><input type="checkbox" id="priv-private-acc" style="width:auto"> Private account (others must follow & be accepted to see your posts & followers)</label>
+        </div>
+        <div class="field">
+          <label class="row"><input type="checkbox" id="priv-hide-seen" style="width:auto"> Hide my Online & Last Seen status from everyone</label>
+        </div>
+        <div class="field">
+          <label>Who can see my 24h Status?</label>
+          <select id="priv-status-mode">
+            <option value="everyone">Everyone</option>
+            <option value="contacts">Saved Contacts & Following only</option>
+            <option value="selected">Only Selected People…</option>
+          </select>
+        </div>
+        <div id="status-allowed-box" class="field hidden">
+          <label>Select people allowed to view your status:</label>
+          <div id="status-allowed-list" style="max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px"></div>
+        </div>
+
+        <button type="button" class="btn" id="save-profile">Save profile & privacy</button>
+        <p id="profile-status" class="muted"></p>
+      </div>
+    </section>
+
+    <section id="screen-feelings" class="screen">
+      <div class="card">
+        <h1>Feelings & gentle exercises</h1>
+        <p class="sub">Choose the feeling closest to your experience. These are optional self-care prompts, not treatment.</p>
+        <div id="emotion-grid" class="emotions"></div>
+        <div id="exercise-result" class="card hidden" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section id="screen-admin" class="screen">
+      <div class="card">
+        <h1>ADL Admin dashboard</h1>
+        <p class="sub">Official moderation panel for <code>digaradrit2@gmail.com</code>.</p>
+        <div class="tabs">
+          <button type="button" data-admin-tab="reports" class="active">Reports</button>
+          <button type="button" data-admin-tab="members">Members</button>
+        </div>
+        <div id="admin-content"></div>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer>Moody — powered by ADL · Be kind. Protect privacy. Ask for help when you need it.</footer>
+<div id="notif-toast" class="toast-banner hidden"></div>
+
+<div class="modal" id="admin-modal">
+  <div class="modal-box">
+    <div class="row between"><h2>ADL Admin sign-in</h2><button type="button" class="btn ghost small" id="admin-close">Close</button></div>
+    <p class="sub">Sign in with your official ADL Google account (<code>digaradrit2@gmail.com</code>).</p>
+    <button type="button" class="btn full" id="admin-signin">Continue with Google</button>
+    <p id="admin-status" class="muted"></p>
+  </div>
+</div>
+
+<div class="modal" id="report-modal">
+  <div class="modal-box">
+    <h2>Report content or member</h2>
+    <p class="sub">Reports are sent to ADL Admin for review.</p>
+    <select id="report-reason">
+      <option>Harassment or bullying</option>
+      <option>Threats or violence</option>
+      <option>Spam or scam</option>
+      <option>Inappropriate content</option>
+      <option>Other safety concern</option>
+    </select>
+    <textarea id="report-detail" placeholder="Optional details" style="margin-top:10px"></textarea>
+    <div class="row between" style="margin-top:12px">
+      <button type="button" class="btn ghost" id="report-cancel">Cancel</button>
+      <button type="button" class="btn danger" id="report-submit">Submit report</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="photo-modal">
+  <div class="modal-box" style="max-width:720px;text-align:center">
+    <div class="row between" style="margin-bottom:10px">
+      <a id="photo-download" class="btn small" download="moody-photo.jpg" href="#">⬇ Download</a>
+      <button type="button" class="btn ghost small" id="photo-close">Close</button>
+    </div>
+    <img id="photo-preview-img" src="" alt="Full preview" style="max-width:100%;max-height:72vh;border-radius:12px">
+  </div>
+</div>
+
+<div class="modal" id="public-profile-modal">
+  <div class="modal-box" style="max-width:560px">
+    <div class="row between" style="margin-bottom:10px">
+      <h2 style="margin:0">Member Profile</h2>
+      <button type="button" class="btn ghost small" id="pub-prof-close">Close</button>
+    </div>
+    <div id="pub-prof-body"></div>
+  </div>
+</div>
+
+<div class="modal" id="follow-list-modal">
+  <div class="modal-box" style="max-width:460px">
+    <div class="row between" style="margin-bottom:10px">
+      <h2 id="follow-list-title" style="margin:0">Followers</h2>
+      <button type="button" class="btn ghost small" id="follow-list-close">Close</button>
+    </div>
+    <div id="follow-list-body"></div>
+  </div>
+</div>
+
+<div class="modal" id="group-create-modal">
+  <div class="modal-box" style="max-width:480px">
+    <div class="row between" style="margin-bottom:10px">
+      <h2 style="margin:0">Create New Group</h2>
+      <button type="button" class="btn ghost small" id="group-create-close">Close</button>
+    </div>
+        <div class="field"><label>Group Name</label><input id="new-group-name" maxlength="40" placeholder="Enter group name…"></div>
+    <div class="field"><label>Group DP / Icon (optional)</label><input id="new-group-photo" type="file" accept="image/*"></div>
+    <div class="field"><label>Select Members</label><div id="new-group-members" style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px"></div></div>
+    <button type="button" class="btn full" id="create-group-submit">Create Group</button>
+  </div>
+</div>
+
+<div class="modal" id="group-manage-modal">
+  <div class="modal-box" style="max-width:500px">
+    <div class="row between" style="margin-bottom:10px">
+      <h2 id="gm-title" style="margin:0">Group Info & Admins</h2>
+      <button type="button" class="btn ghost small" id="gm-close">Close</button>
+    </div>
+    <div id="gm-body"></div>
+  </div>
+</div>
+
+<div class="modal" id="forward-modal">
+  <div class="modal-box" style="max-width:460px">
+    <div class="row between" style="margin-bottom:10px">
+      <h2 style="margin:0">Forward Message</h2>
+      <button type="button" class="btn ghost small" id="fwd-close">Close</button>
+    </div>
+    <p class="sub">Choose a member or group to forward to:</p>
+    <div id="fwd-targets" style="max-height:280px;overflow:auto"></div>
+  </div>
+</div>
+
+<div class="modal" id="status-create-modal">
+  <div class="modal-box" style="max-width:460px">
+    <div class="row between" style="margin-bottom:10px">
+      <h2 style="margin:0">Post 24h Status</h2>
+      <button type="button" class="btn ghost small" id="sc-close">Close</button>
+    </div>
+    <textarea id="sc-text" maxlength="400" placeholder="Share a thought or caption for 24 hours…"></textarea>
+    <div class="field"><label class="btn ghost small">Add Photo or Short Video (max 6 MB)<input id="sc-media" type="file" accept="image/*,video/*" hidden></label></div>
+    <button type="button" class="btn full" id="sc-submit">Share Status</button>
+    <p id="sc-status" class="muted" style="margin-top:8px"></p>
+  </div>
+</div>
+
+<div class="modal" id="status-view-modal">
+  <div class="modal-box" style="max-width:520px">
+    <div class="row between" style="margin-bottom:10px">
+      <div class="row"><img id="sv-avatar" class="avatar sm" alt=""><div><b id="sv-name">Status</b><div id="sv-time" class="muted" style="font-size:.75rem"></div></div></div>
+      <button type="button" class="btn ghost small" id="sv-close">Close</button>
+    </div>
+    <div id="sv-content"></div>
+    <div id="sv-viewers-box" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
+      <b>👁 Seen by (<span id="sv-seen-count">0</span>)</b>
+      <div id="sv-viewers-list" style="max-height:150px;overflow:auto;margin-top:6px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="onetime-modal">
+  <div class="modal-box" style="max-width:520px;text-align:center">
+    <div class="row between" style="margin-bottom:10px">
+      <b>① One-Time Message</b>
+      <button type="button" class="btn ghost small" id="ot-close">Close & Expire</button>
+    </div>
+    <p class="muted" style="font-size:.8rem">This message will disappear permanently once you close it.</p>
+    <div id="ot-body"></div>
+  </div>
+</div>
+
+<div id="toast-notify" class="toast-banner hidden"></div>
+
+<script>
+(function() {
+  const host = "https://" + "www." + "gstatic" + ".com/firebasejs/10.12.2/";
+  const libs = [
+    "firebase-app-compat.js",
+    "firebase-auth-compat.js",
+    "firebase-database-compat.js",
+    "firebase-storage-compat.js"
+  ];
+  let idx = 0;
+  function loadNext() {
+    if (idx >= libs.length) {
+      if (typeof initFirebase === "function") initFirebase();
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = host + libs[idx++];
+    s.onload = loadNext;
+    s.onerror = function() {
+      document.getElementById("connection").textContent = "SDK load error";
+    };
+    document.head.appendChild(s);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadNext);
+  } else {
+    loadNext();
+  }
+})();
+</script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD1vTSRxLt_bq4TsLbAIWUeuJqUbbA7_iQ",
+  authDomain: "retrive-my-acc" + ".firebaseapp" + ".com",
+  databaseURL: "https://" + "retrive-my-acc-default-rtdb.asia-southeast1" + ".firebasedatabase" + ".app",
+  projectId: "retrive-my-acc",
+  storageBucket: "retrive-my-acc.firebasestorage" + ".app",
+  messagingSenderId: "356272236409",
+  appId: "1:356272236409:web:d170f714bb1eaa4615b1a8",
+  measurementId: "G-LX0JJB2E01"
+};
+
+const ADMIN_EMAIL = "digaradrit2@gmail.com";
+
+const EMOTIONS = [
+  {id:"shock",title:"Shock & disbelief",desc:"It still doesn't feel real.",steps:["Try the 5-4-3-2-1 grounding exercise.","Sip a glass of water slowly.","Pause major decisions until you feel steadier."]},
+  {id:"sadness",title:"Deep sadness",desc:"A heavy heart or longing.",steps:["Take four slow, comfortable breaths.","Write freely for ten minutes.","Move to a calm, well-lit space."]},
+  {id:"overthinking",title:"Overthinking",desc:"Replaying memories and self-blame.",steps:["Write down three looping thoughts.","Try gentle box breathing.","Speak to yourself as you would to a friend."]},
+  {id:"anger",title:"Anger & betrayal",desc:"Feeling hurt or unheard.",steps:["Relax your hands and shoulders.","Take a short walk if safe.","Write an unsent letter."]},
+  {id:"loneliness",title:"Loneliness",desc:"Everything feels quiet or hollow.",steps:["Choose one comforting routine.","Reach out to someone you trust.","Name three things that still support you."]},
+  {id:"guilt",title:"Guilt or regret",desc:"Wishing things were different.",steps:["Separate the lesson from shame.","Take five slow breaths.","Choose one kind action for today."]},
+  {id:"healing",title:"Ready to heal",desc:"Looking for strength and a fresh chapter.",steps:["Mute reminders that unsettle you.","Set one small weekly goal.","Offer encouragement to someone."]}
+];
+
+const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://" + "www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23efede7'/><circle cx='32' cy='24' r='12' fill='%237a9b8e'/><path d='M14 56c0-10 8-16 18-16s18 6 18 16' fill='%237a9b8e'/></svg>";
+
+let app, auth, db, storage;
+let user = null, myProfile = {}, selectedEmotion = EMOTIONS[1];
+let activeChat = null, chatListener = null, feedListener = null, userChatsListener = null, reqListener = null;
+let peopleCache = {}, myFollowing = {}, myContacts = {}, myGroups = {}, allPostsCache = {};
+let reportTarget = null, mediaRecorder = null, audioChunks = [];
+let peopleTab = "all", showArchived = false, oneTimeMode = false;
+let selectedMsgIds = new Set(), currentMsgsMap = {}, forwardQueue = [], holdTimer = null;
+let lastNotifiedTs = Date.now(), typingTimeout = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const avatarUrl = p => (p && p.photoURL) ? p.photoURL : DEFAULT_AVATAR;
+const displayNameFor = (uid, fallbackProfile) => {
+  if (myContacts[uid] && myContacts[uid].nickname) return myContacts[uid].nickname;
+  const p = peopleCache[uid] || fallbackProfile || {};
+  return p.displayName || "Member";
+};
+function toast(id, msg) {
+  const el = $(id);
+  if (el) el.textContent = msg;
+}
+
+function formatPresence(p) {
+  if (!p || p.hideLastSeen) return "";
+  if (p.online) return '<span class="online-dot">● Online</span>';
+  if (p.lastSeen) return "Last seen " + new Date(p.lastSeen).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
+  return "";
+}
+
+let swReg = null;
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").then(reg => { swReg = reg; }).catch(() => {});
+}
+
+function updateNotifBtn() {
+  const btn = $("notif-perm-btn");
+  if (!btn || !("Notification" in window)) return;
+  if (Notification.permission === "granted") {
+    btn.textContent = "🔔 On";
+  } else if (Notification.permission === "denied") {
+    btn.textContent = "🔕 Blocked";
+  } else {
+    btn.textContent = "🔔 Alerts";
+  }
+}
+
+$("notif-perm-btn").onclick = async () => {
+  if (!("Notification" in window)) {
+    return alert("Notifications are not supported on this browser.");
+  }
+  const perm = await Notification.requestPermission();
+  updateNotifBtn();
+let deferredInstallPrompt = null;
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+if (isStandalone && $("install-app-btn")) $("install-app-btn").classList.add("hidden");
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (!isStandalone && $("install-app-btn")) $("install-app-btn").classList.remove("hidden");
+});
+
+if (!isStandalone && /iPhone|iPad|iPod/i.test(navigator.userAgent) && $("install-app-btn")) {
+  $("install-app-btn").classList.remove("hidden");
+}
+
+$("install-app-btn").onclick = async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === "accepted") $("install-app-btn").classList.add("hidden");
+    deferredInstallPrompt = null;
+  } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    alert("To install Moody on iPhone/iPad:\n1. Tap the Share button (□↑) in Safari.\n2. Scroll down and tap 'Add to Home Screen'.");
+  } else {
+    alert("To install Moody:\nTap your browser menu (⋮) and select 'Install app' or 'Add to Home screen'.");
+  }
+};
+
+window.addEventListener("appinstalled", () => {
+  if ($("install-app-btn")) $("install-app-btn").classList.add("hidden");
+});
+  if (perm === "granted") {
+    alert("Phone notifications enabled! You will receive alerts for unmuted chats.");
+  } else {
+    alert("Please allow notifications in your browser/phone settings to receive alerts.");
+  }
+};
+updateNotifBtn();
+
+function showBanner(title, text, onClick) {
+  const b = $("toast-notify");
+  b.innerHTML = "<b>" + esc(title) + "</b><div style='font-size:.84rem;margin-top:2px'>" + esc(text) + "</div>";
+  b.classList.remove("hidden");
+  b.onclick = () => {
+    b.classList.add("hidden");
+    if (onClick) onClick();
+  };
+  setTimeout(() => b.classList.add("hidden"), 4500);
+
+  if ("Notification" in window && Notification.permission === "granted") {
+    const opts = {
+      body: text,
+      tag: "moody-msg-" + title,
+      renotify: true
+    };
+    if (swReg && swReg.showNotification) {
+      swReg.showNotification(title, opts);
+    } else {
+      new Notification(title, opts);
+    }
+  }
+}
+function showScreen(name) {
+  document.querySelectorAll(".screen").forEach(x => x.classList.remove("active"));
+  const target = $("screen-" + name);
+  if (target) target.classList.add("active");
+  document.querySelectorAll("[data-screen]").forEach(b => b.classList.toggle("active", b.dataset.screen === name));
+  if (name === "people") loadPeople();
+  if (name === "feed") listenFeed();
+  if (name === "messages") loadConversations();
+  if (name === "profile") renderProfile();
+  if (name === "home") loadStatuses();
+}
+
+function renderEmotions(target) {
+  const container = $(target);
+  if (!container) return;
+  container.innerHTML = EMOTIONS.map(e =>
+    '<button type="button" class="emotion ' + (selectedEmotion.id === e.id ? "selected" : "") + '" data-emotion="' + e.id + '"><b>' + esc(e.title) + '</b><span>' + esc(e.desc) + '</span></button>'
+  ).join("");
+  container.querySelectorAll("[data-emotion]").forEach(b => {
+    b.onclick = () => {
+      selectedEmotion = EMOTIONS.find(e => e.id === b.dataset.emotion) || EMOTIONS[1];
+      renderEmotions("home-emotions");
+      renderEmotions("emotion-grid");
+      if (target === "emotion-grid") {
+        const res = $("exercise-result");
+        res.classList.remove("hidden");
+        res.innerHTML = '<h2>' + esc(selectedEmotion.title) + '</h2><ul>' + selectedEmotion.steps.map(x => '<li>' + esc(x) + '</li>').join("") + '</ul>';
+      }
+    };
+  });
+}
+
+function initFirebase() {
+  renderEmotions("home-emotions");
+  renderEmotions("emotion-grid");
+
+  try {
+    if (typeof firebase === "undefined") {
+      throw new Error("Firebase SDK failed to load. Check your internet connection.");
+    }
+    app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.database();
+    storage = firebase.storage();
+
+    db.ref(".info/connected").on("value", s => {
+      const connected = !!s.val();
+      $("connection").textContent = connected ? "● Live sync" : "○ Offline";
+      if (connected && user) {
+        const pRef = db.ref("profiles/" + user.uid);
+        pRef.update({online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP});
+        pRef.onDisconnect().update({online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP});
+      }
+    });
+
+    auth.onAuthStateChanged(async u => {
+      user = u;
+      if (!u) {
+        $("auth-screen").classList.add("active");
+        $("app-shell").classList.add("hidden");
+        return;
+      }
+      await ensureProfile(u);
+      startGlobalListeners();
+      $("auth-screen").classList.remove("active");
+      $("app-shell").classList.remove("hidden");
+      showScreen("home");
+      renderProfile();
+    });
+  } catch (e) {
+    $("connection").textContent = "Firebase setup error";
+    toast("auth-error", e.message);
+  }
+}
+
+let authMode = "signup";
+document.querySelectorAll("[data-auth-tab]").forEach(b => {
+  b.onclick = () => {
+    authMode = b.dataset.authTab;
+    document.querySelectorAll("[data-auth-tab]").forEach(x => x.classList.toggle("active", x === b));
+    $("signup-fields").classList.toggle("hidden", authMode !== "signup");
+    $("auth-submit").textContent = authMode === "signup" ? "Create account" : "Sign in";
+    toast("auth-error", "");
+  };
+});
+
+$("auth-submit").onclick = async () => {
+  const email = $("auth-email").value.trim();
+  const pass = $("auth-password").value;
+  if (!email || pass.length < 6) {
+    return toast("auth-error", "Enter a valid email and a password of at least 6 characters.");
+  }
+  $("auth-submit").disabled = true;
+  toast("auth-error", "Please wait…");
+  try {
+    if (authMode === "signup") {
+      const cred = await auth.createUserWithEmailAndPassword(email, pass);
+      const name = $("signup-name").value.trim() || "Moody member";
+      await cred.user.updateProfile({ displayName: name });
+    } else {
+      await auth.signInWithEmailAndPassword(email, pass);
+    }
+    toast("auth-error", "");
+  } catch (e) {
+    toast("auth-error", e.message);
+  } finally {
+    $("auth-submit").disabled = false;
+  }
+};
+
+async function ensureProfile(u) {
+  const ref = db.ref("profiles/" + u.uid);
+  const s = await ref.once("value");
+  if (!s.exists()) {
+    myProfile = {
+      uid: u.uid,
+      displayName: u.displayName || "Moody member",
+      bio: "",
+      photoURL: "",
+      suspended: false,
+      isPrivate: false,
+      hideLastSeen: false,
+      statusPrivacy: "everyone",
+      statusAllowed: {},
+      online: true,
+      lastSeen: firebase.database.ServerValue.TIMESTAMP,
+      createdAt: firebase.database.ServerValue.TIMESTAMP
+    };
+    await ref.set(myProfile);
+  } else {
+    myProfile = s.val();
+    await ref.update({online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP});
+  }
+  ref.onDisconnect().update({online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP});
+
+  ref.on("value", snap => {
+    myProfile = snap.val() || {};
+    if (myProfile.suspended && (u.email || "").toLowerCase() !== ADMIN_EMAIL) {
+      auth.signOut();
+      toast("auth-error", "Your account has been suspended by ADL Admin for violating community guidelines.");
+      return;
+    }
+    $("side-name").textContent = myProfile.displayName || "Member";
+    $("side-avatar").src = avatarUrl(myProfile);
+  });
+}
+
+function startGlobalListeners() {
+    let lastStatusUsersSig = "";
+  db.ref("profiles").on("value", s => {
+    peopleCache = s.val() || {};
+    if ($("screen-people").classList.contains("active")) renderPeople();
+    const uSig = Object.keys(peopleCache).join(",");
+    if ($("screen-home").classList.contains("active") && uSig !== lastStatusUsersSig) {
+      lastStatusUsersSig = uSig;
+      loadStatuses();
+    }
+  });
+  db.ref("contacts/" + user.uid).on("value", s => {
+    myContacts = s.val() || {};
+    if ($("screen-people").classList.contains("active")) renderPeople();
+    if ($("screen-messages").classList.contains("active")) loadConversations();
+  });
+
+  db.ref("follows/" + user.uid).on("value", s => {
+    myFollowing = s.val() || {};
+  });
+
+  db.ref("posts").on("value", s => {
+    allPostsCache = s.val() || {};
+  });
+
+  if (reqListener) db.ref("followRequests/" + user.uid).off("value", reqListener);
+  reqListener = db.ref("followRequests/" + user.uid).on("value", s => {
+    const reqs = s.val() || {};
+    const count = Object.keys(reqs).length;
+    const badge = $("nav-req-badge");
+    if (badge) {
+      badge.textContent = count;
+      badge.classList.toggle("hidden", count === 0);
+    }
+    renderFollowRequests(reqs);
+  });
+
+  if (userChatsListener) db.ref("userChats/" + user.uid).off("value", userChatsListener);
+  userChatsListener = db.ref("userChats/" + user.uid).on("value", s => {
+    const chats = s.val() || {};
+    let totalUnread = 0;
+    Object.entries(chats).forEach(([cid, c]) => {
+      const isOpen = activeChat && activeChat.cid === cid && $("screen-messages").classList.contains("active");
+      if (isOpen && (c.unreadCount || 0) > 0) {
+        db.ref("userChats/" + user.uid + "/" + cid + "/unreadCount").set(0);
+        return;
+      }
+      totalUnread += (c.unreadCount || 0);
+      if (!isOpen && !c.muted && c.lastSenderUid && c.lastSenderUid !== user.uid && c.updatedAt && c.updatedAt > lastNotifiedTs) {
+        lastNotifiedTs = c.updatedAt;
+        const senderTitle = c.isGroup ? (c.groupName || "Group") : displayNameFor(c.otherUid);
+        showBanner(senderTitle, c.lastPreview || "New message", () => {
+          showScreen("messages");
+          if (c.isGroup) openGroupChat(c.groupId);
+          else openChat(c.otherUid, peopleCache[c.otherUid] || {});
+        });
+      }
+    });
+    const navBadge = $("nav-unread-badge");
+    if (navBadge) {
+      navBadge.textContent = totalUnread;
+      navBadge.classList.toggle("hidden", totalUnread === 0);
+    }
+    if ($("screen-messages").classList.contains("active") && !activeChat) {
+      renderConversationList(chats);
+    }
+  });
+}
+
+document.querySelectorAll("[data-screen]").forEach(b => b.onclick = () => showScreen(b.dataset.screen));
+document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => showScreen(b.dataset.goto));
+$("signout").onclick = async () => {
+  if (user) {
+    await db.ref("profiles/" + user.uid).update({online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP});
+  }
+  activeChat = null;
+  auth.signOut();
+};
+
+$("save-feeling").onclick = async () => {
+  if (!user) return;
+  try {
+    await db.ref("profiles/" + user.uid + "/currentFeeling").set(selectedEmotion.title);
+    toast("feeling-status", "Saved privately: " + selectedEmotion.title);
+    setTimeout(() => toast("feeling-status", ""), 3000);
+  } catch (e) {
+    toast("feeling-status", e.message);
+  }
+};
+
+document.querySelectorAll("[data-people-tab]").forEach(b => {
+  b.onclick = () => {
+    peopleTab = b.dataset.peopleTab;
+    document.querySelectorAll("[data-people-tab]").forEach(x => x.classList.toggle("active", x === b));
+    renderPeople();
+  };
+});
+
+async function loadPeople() {
+  if (!user) return;
+  const [pSnap, fSnap, rSnap] = await Promise.all([
+    db.ref("profiles").once("value"),
+    db.ref("follows/" + user.uid).once("value"),
+    db.ref("sentRequests/" + user.uid).once("value")
+  ]);
+  peopleCache = pSnap.val() || {};
+  myFollowing = fSnap.val() || {};
+  window.mySentRequests = rSnap.val() || {};
+  renderPeople();
+}
+
+function renderPeople() {
+  const q = $("people-search").value.toLowerCase();
+  const sentReqs = window.mySentRequests || {};
+  const entries = Object.entries(peopleCache).filter(([id, p]) => {
+    if (id === user.uid || p.suspended) return false;
+    if (peopleTab === "contacts" && !myContacts[id]) return false;
+    const shownName = displayNameFor(id, p).toLowerCase();
+    const realName = (p.displayName || "").toLowerCase();
+    return shownName.includes(q) || realName.includes(q);
+  });
+
+  $("people-list").innerHTML = entries.length
+    ? entries.map(([id, p]) => {
+        const isFollowing = !!myFollowing[id];
+        const isRequested = !!sentReqs[id];
+        const shownName = displayNameFor(id, p);
+        const pres = formatPresence(p);
+        const followLabel = isFollowing ? "Following" : (isRequested ? "Requested" : (p.isPrivate ? "Request" : "Follow"));
+        return '<div class="person" data-open-direct="' + id + '">' +
+          '<img class="avatar sm" src="' + esc(avatarUrl(p)) + '" alt="">' +
+          '<div class="details">' +
+            '<b>' + esc(shownName) + '</b> ' + (p.isPrivate ? '<small class="muted">🔒</small> ' : '') + (pres ? '<span>' + pres + '</span>' : '') +
+            '<p>' + esc(p.bio || "") + '</p>' +
+          '</div>' +
+          '<button type="button" class="btn ghost small" data-view-prof="' + id + '">Profile</button>' +
+          '<button type="button" class="btn ' + (isFollowing || isRequested ? "ghost" : "") + ' small" data-follow="' + id + '">' + followLabel + '</button>' +
+          '<button type="button" class="btn ghost small" data-report-user="' + id + '">Report</button>' +
+        '</div>';
+      }).join("")
+    : '<div class="empty">' + (peopleTab === "contacts" ? "No saved contacts yet. Open a chat or profile to save a contact." : "No members found yet.") + '</div>';
+
+  entries.forEach(([id, p]) => {
+    const row = document.querySelector('[data-open-direct="' + id + '"]');
+    if (row) row.onclick = e => {
+      if (e.target.closest("button")) return;
+      showScreen("messages");
+      openChat(id, p);
+    };
+    const profBtn = document.querySelector('[data-view-prof="' + id + '"]');
+    if (profBtn) profBtn.onclick = e => { e.stopPropagation(); openPublicProfile(id); };
+    const followBtn = document.querySelector('[data-follow="' + id + '"]');
+    if (followBtn) followBtn.onclick = e => { e.stopPropagation(); toggleFollow(id); };
+    const repBtn = document.querySelector('[data-report-user="' + id + '"]');
+    if (repBtn) repBtn.onclick = e => { e.stopPropagation(); openReport({type: "profile", id, owner: id}); };
+  });
+}
+
+$("people-search").oninput = renderPeople;
+
+async function toggleFollow(id) {
+  const target = peopleCache[id] || {};
+  const fRef = db.ref("follows/" + user.uid + "/" + id);
+  const revRef = db.ref("followers/" + id + "/" + user.uid);
+  const reqRef = db.ref("followRequests/" + id + "/" + user.uid);
+  const sentRef = db.ref("sentRequests/" + user.uid + "/" + id);
+
+  const s = await fRef.once("value");
+  if (s.exists()) {
+    await fRef.remove();
+    await revRef.remove();
+  } else if (target.isPrivate) {
+    const rSnap = await reqRef.once("value");
+    if (rSnap.exists()) {
+      await reqRef.remove();
+      await sentRef.remove();
+    } else {
+      await reqRef.set({uid: user.uid, createdAt: firebase.database.ServerValue.TIMESTAMP});
+      await sentRef.set(true);
+    }
+  } else {
+    await fRef.set(true);
+    await revRef.set(true);
+  }
+  await loadPeople();
+  renderProfile();
+}
+function renderFollowRequests(reqs) {
+  const box = $("follow-requests-box");
+  const list = $("follow-requests-list");
+  if (!box || !list) return;
+  const entries = Object.keys(reqs || {});
+  if (!entries.length) {
+    box.classList.add("hidden");
+    return;
+  }
+  box.classList.remove("hidden");
+  list.innerHTML = entries.map(uid => {
+    const p = peopleCache[uid] || {};
+    return '<div class="person" style="cursor:default">' +
+      '<img class="avatar sm" src="' + esc(avatarUrl(p)) + '" alt="">' +
+      '<div class="details"><b>' + esc(displayNameFor(uid, p)) + '</b><p>Wants to follow your private profile</p></div>' +
+      '<button type="button" class="btn small" data-acc-req="' + uid + '">Accept</button>' +
+      '<button type="button" class="btn ghost small" data-dec-req="' + uid + '">Decline</button>' +
+    '</div>';
+  }).join("");
+
+  entries.forEach(uid => {
+    const acc = document.querySelector('[data-acc-req="' + uid + '"]');
+    if (acc) acc.onclick = async () => {
+      await db.ref("followers/" + user.uid + "/" + uid).set(true);
+      await db.ref("follows/" + uid + "/" + user.uid).set(true);
+      await db.ref("followRequests/" + user.uid + "/" + uid).remove();
+      await db.ref("sentRequests/" + uid + "/" + user.uid).remove();
+      renderProfile();
+    };
+    const dec = document.querySelector('[data-dec-req="' + uid + '"]');
+    if (dec) dec.onclick = async () => {
+      await db.ref("followRequests/" + user.uid + "/" + uid).remove();
+      await db.ref("sentRequests/" + uid + "/" + user.uid).remove();
+    };
+  });
+}
+
+async function openFollowList(targetUid, type) {
+  const target = peopleCache[targetUid] || {};
+  const canView = targetUid === user.uid || !target.isPrivate || !!myFollowing[targetUid];
+  if (!canView) {
+    return alert("This account is private. Follow and get accepted to view their " + type + ".");
+  }
+  const snap = await db.ref(type + "/" + targetUid).once("value");
+  const uids = Object.keys(snap.val() || {});
+  $("follow-list-title").textContent = (type === "followers" ? "Followers" : "Following") + " (" + uids.length + ")";
+  $("follow-list-body").innerHTML = uids.length
+    ? uids.map(id => {
+        const p = peopleCache[id] || {};
+        return '<div class="person" data-fl-user="' + id + '">' +
+          '<img class="avatar sm" src="' + esc(avatarUrl(p)) + '" alt="">' +
+          '<div class="details"><b>' + esc(displayNameFor(id, p)) + '</b><p>' + esc(p.bio || "") + '</p></div>' +
+        '</div>';
+      }).join("")
+    : '<div class="empty">No ' + type + ' yet.</div>';
+
+  uids.forEach(id => {
+    const row = document.querySelector('[data-fl-user="' + id + '"]');
+    if (row) row.onclick = () => {
+      $("follow-list-modal").classList.remove("open");
+      if (id !== user.uid) openPublicProfile(id);
+    };
+  });
+  $("follow-list-modal").classList.add("open");
+}
+
+$("follow-list-close").onclick = () => $("follow-list-modal").classList.remove("open");
+
+async function openPublicProfile(uid) {
+  const p = peopleCache[uid] || (await db.ref("profiles/" + uid).once("value")).val() || {};
+  const [f1, f2, pSnap] = await Promise.all([
+    db.ref("followers/" + uid).once("value"),
+    db.ref("follows/" + uid).once("value"),
+    db.ref("posts").orderByChild("uid").equalTo(uid).once("value")
+  ]);
+  const followersCount = Object.keys(f1.val() || {}).length;
+  const followingCount = Object.keys(f2.val() || {}).length;
+  const userPosts = Object.entries(pSnap.val() || {}).map(([id, post]) => ({id, ...post})).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const isFollowing = !!myFollowing[uid];
+  const isRequested = !!(window.mySentRequests && window.mySentRequests[uid]);
+  const canViewDetails = uid === user.uid || !p.isPrivate || isFollowing;
+  const followLabel = isFollowing ? "Following" : (isRequested ? "Requested" : (p.isPrivate ? "Request to Follow" : "Follow"));
+  const pres = formatPresence(p);
+
+  let postsHtml = "";
+  if (!canViewDetails) {
+    postsHtml = '<div class="notice" style="margin-top:14px">🔒 <b>This account is private.</b><br>Send a follow request and get accepted to view their posts, followers, and following list.</div>';
+  } else {
+    postsHtml = userPosts.length
+      ? userPosts.map(post => '<div class="post"><p style="white-space:pre-wrap;margin:0 0 8px">' + esc(post.text || "") + '</p>' +
+          (post.mediaURL && !(post.mediaType && post.mediaType.startsWith("video")) ? '<img class="feed-media" src="' + esc(post.mediaURL) + '">' : '') +
+          '<small class="muted">♡ ' + (post.likesCount || 0) + ' likes</small></div>').join("")
+      : '<div class="empty">No posts yet.</div>';
+  }
+
+  $("pub-prof-body").innerHTML =
+    '<div class="profile-head">' +
+      '<img class="avatar lg" src="' + esc(avatarUrl(p)) + '" alt="">' +
+      '<div class="grow">' +
+        '<h2 style="margin:0">' + esc(displayNameFor(uid, p)) + ' ' + (p.isPrivate ? '🔒' : '') + '</h2>' +
+        '<div class="muted" style="font-size:.8rem">' + esc(p.displayName || "") + (pres ? ' · ' + pres : '') + '</div>' +
+        '<p class="muted" style="margin:6px 0 0">' + esc(p.bio || "No bio yet.") + '</p>' +
+      '</div>' +
+    '</div>' +
+    '<div class="tabs">' +
+      '<button type="button" id="pp-followers-btn">' + followersCount + ' followers</button>' +
+      '<button type="button" id="pp-following-btn">' + followingCount + ' following</button>' +
+      '<span style="padding:7px 10px">' + userPosts.length + ' posts</span>' +
+    '</div>' +
+    '<div class="row wrap" style="margin-bottom:12px">' +
+      '<button type="button" class="btn ' + (isFollowing || isRequested ? "ghost" : "") + ' small" id="pp-follow-btn">' + followLabel + '</button>' +
+      '<button type="button" class="btn secondary small" id="pp-chat-btn">Open Chat</button>' +
+      '<button type="button" class="btn ghost small" id="pp-contact-btn">' + (myContacts[uid] ? "Edit Contact" : "Save Contact") + '</button>' +
+    '</div>' +
+    '<div class="divider"></div>' +
+    '<h3>Posts (' + userPosts.length + ')</h3>' +
+    postsHtml;
+
+  $("pp-followers-btn").onclick = () => openFollowList(uid, "followers");
+  $("pp-following-btn").onclick = () => openFollowList(uid, "following");
+  $("pp-follow-btn").onclick = async () => {
+    await toggleFollow(uid);
+    openPublicProfile(uid);
+  };
+  $("pp-chat-btn").onclick = () => {
+    $("public-profile-modal").classList.remove("open");
+    showScreen("messages");
+    openChat(uid, p);
+  };
+  $("pp-contact-btn").onclick = () => promptSaveContact(uid, p);
+  $("public-profile-modal").classList.add("open");
+}
+
+$("pub-prof-close").onclick = () => $("public-profile-modal").classList.remove("open");
+
+async function promptSaveContact(uid, profileObj) {
+  const currentNick = (myContacts[uid] && myContacts[uid].nickname) || (profileObj && profileObj.displayName) || "";
+  const nick = prompt("Save personal contact nickname for " + ((profileObj && profileObj.displayName) || "this member") + " (leave blank to remove saved contact):", currentNick);
+  if (nick === null) return;
+  const trimmed = nick.trim().slice(0, 30);
+  if (!trimmed) {
+    await db.ref("contacts/" + user.uid + "/" + uid).remove();
+    alert("Removed from saved contacts.");
+  } else {
+    await db.ref("contacts/" + user.uid + "/" + uid).set({nickname: trimmed, savedAt: firebase.database.ServerValue.TIMESTAMP});
+    alert("Saved contact as: " + trimmed);
+  }
+}
+async function renderProfile() {
+  if (!user) return;
+  const s = await db.ref("profiles/" + user.uid).once("value");
+  myProfile = s.val() || myProfile;
+  $("profile-name").value = myProfile.displayName || "";
+  $("profile-bio").value = myProfile.bio || "";
+  $("profile-name-heading").textContent = myProfile.displayName || "Your profile";
+  $("profile-bio-heading").textContent = myProfile.bio || "Add a short bio";
+  $("profile-avatar").src = avatarUrl(myProfile);
+  $("side-avatar").src = avatarUrl(myProfile);
+  $("side-name").textContent = myProfile.displayName || "Member";
+
+  $("priv-private-acc").checked = !!myProfile.isPrivate;
+  $("priv-hide-seen").checked = !!myProfile.hideLastSeen;
+  $("priv-status-mode").value = myProfile.statusPrivacy || "everyone";
+  $("status-allowed-box").classList.toggle("hidden", $("priv-status-mode").value !== "selected");
+
+  const allowedMap = myProfile.statusAllowed || {};
+  $("status-allowed-list").innerHTML = Object.entries(peopleCache)
+    .filter(([id, p]) => id !== user.uid && !p.suspended)
+    .map(([id, p]) => '<label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-weight:400"><input type="checkbox" class="st-allow-cb" value="' + id + '" style="width:auto" ' + (allowedMap[id] ? "checked" : "") + '> ' + esc(displayNameFor(id, p)) + '</label>')
+    .join("") || '<span class="muted">No other members yet.</span>';
+
+  const [a, b, pSnap] = await Promise.all([
+    db.ref("followers/" + user.uid).once("value"),
+    db.ref("follows/" + user.uid).once("value"),
+    db.ref("posts").orderByChild("uid").equalTo(user.uid).once("value")
+  ]);
+  $("follower-count").textContent = Object.keys(a.val() || {}).length + " followers";
+  $("following-count").textContent = Object.keys(b.val() || {}).length + " following";
+  $("my-posts-count").textContent = Object.keys(pSnap.val() || {}).length + " posts";
+}
+
+$("follower-count").onclick = () => openFollowList(user.uid, "followers");
+$("following-count").onclick = () => openFollowList(user.uid, "following");
+
+function compressImage(file, maxSide = 900, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    if (file.size > 20 * 1024 * 1024) return reject(Error("Photo must be smaller than 20 MB."));
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => reject(Error("Could not read image."));
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => reject(Error("Failed to load file."));
+    reader.readAsDataURL(file);
+  });
+}
+function fileToDataUrl(file, maxBytes) {
+  return new Promise((resolve, reject) => {
+    if (file.size > maxBytes) {
+      return reject(Error("File must be smaller than " + Math.round(maxBytes / (1024 * 1024)) + " MB on the free plan."));
+    }
+    const reader = new FileReader();
+    reader.onload = ev => resolve(ev.target.result);
+    reader.onerror = () => reject(Error("Failed to read file."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadMedia(file) {
+  if (!file) return null;
+  if (file.type && file.type.startsWith("image/")) return await compressImage(file, 900, 0.72);
+  if (file.type && (file.type.startsWith("video/") || file.type.startsWith("audio/"))) return await fileToDataUrl(file, 6 * 1024 * 1024);
+  throw Error("Unsupported file type.");
+}
+
+$("save-profile").onclick = async () => {
+  try {
+    toast("profile-status", "Saving…");
+    let photoURL = myProfile.photoURL || "";
+    const f = $("profile-photo").files[0];
+    if (f) photoURL = await compressImage(f, 320, 0.75);
+    const allowedObj = {};
+    document.querySelectorAll(".st-allow-cb:checked").forEach(cb => { allowedObj[cb.value] = true; });
+    await db.ref("profiles/" + user.uid).update({
+      displayName: $("profile-name").value.trim().slice(0, 30) || "Moody member",
+      bio: $("profile-bio").value.trim().slice(0, 180),
+      photoURL,
+      isPrivate: $("priv-private-acc").checked,
+      hideLastSeen: $("priv-hide-seen").checked,
+      statusPrivacy: $("priv-status-mode").value,
+      statusAllowed: allowedObj
+    });
+    toast("profile-status", "Profile & privacy saved.");
+    renderProfile();
+  } catch (e) {
+    toast("profile-status", e.message);
+  }
+};
+
+$("priv-status-mode").onchange = () => {
+  $("status-allowed-box").classList.toggle("hidden", $("priv-status-mode").value !== "selected");
+};
+
+$("open-status-create").onclick = () => $("status-create-modal").classList.add("open");
+$("sc-close").onclick = () => $("status-create-modal").classList.remove("open");
+
+$("sc-submit").onclick = async () => {
+  const text = $("sc-text").value.trim();
+  const file = $("sc-media").files[0];
+  if (!text && !file) return toast("sc-status", "Write a status or pick a photo/video.");
+  try {
+    toast("sc-status", "Sharing status…");
+    let mediaURL = "", mediaType = "";
+    if (file) {
+      mediaURL = await uploadMedia(file);
+      mediaType = file.type;
+    }
+    await db.ref("statuses/" + user.uid).set({
+      uid: user.uid,
+      text,
+      mediaURL,
+      mediaType,
+      createdAt: firebase.database.ServerValue.TIMESTAMP,
+      viewers: {}
+    });
+    $("sc-text").value = "";
+    $("sc-media").value = "";
+    toast("sc-status", "");
+    $("status-create-modal").classList.remove("open");
+    loadStatuses();
+  } catch (e) {
+    toast("sc-status", e.message);
+  }
+};
+
+async function loadStatuses() {
+  if (!user) return;
+  const s = await db.ref("statuses").once("value");
+  const raw = s.val() || {};
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  const visible = [];
+  Object.entries(raw).forEach(([uid, st]) => {
+    if (!st || (st.createdAt && st.createdAt < cutoff)) return;
+    if (uid === user.uid) {
+      visible.push(st);
+      return;
+    }
+    const owner = peopleCache[uid] || {};
+    const mode = owner.statusPrivacy || "everyone";
+    if (mode === "everyone") visible.push(st);
+    else if (mode === "contacts" && (myFollowing[uid] || myContacts[uid])) visible.push(st);
+    else if (mode === "selected" && owner.statusAllowed && owner.statusAllowed[user.uid]) visible.push(st);
+  });
+
+  visible.sort((a, b) => (a.uid === user.uid ? -1 : b.uid === user.uid ? 1 : (b.createdAt || 0) - (a.createdAt || 0)));
+  $("status-strip").innerHTML = visible.length
+    ? visible.map(st => {
+        const p = peopleCache[st.uid] || {};
+        const seenByMe = st.uid === user.uid || (st.viewers && st.viewers[user.uid]);
+        const label = st.uid === user.uid ? "Your status" : displayNameFor(st.uid, p);
+        return '<div class="status-item" data-view-status="' + st.uid + '">' +
+          '<div class="status-ring ' + (seenByMe ? "seen" : "") + '"><img src="' + esc(avatarUrl(p)) + '" alt=""></div>' +
+          '<div style="font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(label) + '</div>' +
+        '</div>';
+      }).join("")
+    : '<div class="muted" style="font-size:.85rem">No active 24h statuses right now. Tap + Add status to share yours!</div>';
+
+  visible.forEach(st => {
+    const el = document.querySelector('[data-view-status="' + st.uid + '"]');
+    if (el) el.onclick = () => openStatusViewer(st);
+  });
+}
+
+async function openStatusViewer(st) {
+  const p = peopleCache[st.uid] || {};
+  $("sv-avatar").src = avatarUrl(p);
+  $("sv-name").textContent = st.uid === user.uid ? "Your Status" : displayNameFor(st.uid, p);
+  $("sv-time").textContent = st.createdAt ? new Date(st.createdAt).toLocaleString() : "Just now";
+  let body = "";
+  if (st.mediaURL) {
+    body += (st.mediaType && st.mediaType.startsWith("video"))
+      ? '<video class="feed-media" controls autoplay playsinline src="' + esc(st.mediaURL) + '"></video>'
+      : '<img class="feed-media" src="' + esc(st.mediaURL) + '" alt="Status">';
+  }
+  if (st.text) body += '<p style="margin-top:10px;white-space:pre-wrap;font-size:1.05rem">' + esc(st.text) + '</p>';
+  $("sv-content").innerHTML = body;
+
+  if (st.uid === user.uid) {
+    $("sv-viewers-box").classList.remove("hidden");
+    const vSnap = await db.ref("statuses/" + user.uid + "/viewers").once("value");
+    const viewers = vSnap.val() || {};
+    const vEntries = Object.entries(viewers);
+    $("sv-seen-count").textContent = vEntries.length;
+    $("sv-viewers-list").innerHTML = vEntries.length
+      ? vEntries.map(([vUid, info]) => '<div class="row between" style="padding:4px 0;font-size:.85rem"><b>' + esc(displayNameFor(vUid)) + '</b><span class="muted">' + (info.viewedAt ? new Date(info.viewedAt).toLocaleTimeString() : "") + '</span></div>').join("")
+      : '<div class="muted" style="font-size:.82rem">No views yet.</div>';
+  } else {
+    $("sv-viewers-box").classList.add("hidden");
+    await db.ref("statuses/" + st.uid + "/viewers/" + user.uid).set({viewedAt: firebase.database.ServerValue.TIMESTAMP});
+    loadStatuses();
+  }
+  $("status-view-modal").classList.add("open");
+}
+
+$("sv-close").onclick = () => $("status-view-modal").classList.remove("open");
+
+let lastFeedSignature = "";
+async function listenFeed() {
+  if (feedListener) db.ref("posts").off("value", feedListener);
+  lastFeedSignature = "";
+  feedListener = db.ref("posts").limitToLast(80).on("value", s => {
+    const all = Object.entries(s.val() || {}).map(([id, p]) => ({id, ...p}));
+    const isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL;
+    const posts = all.filter(p => {
+      if (p.uid === user.uid || isAdmin) return true;
+      const author = peopleCache[p.uid] || {};
+      return !author.isPrivate || !!myFollowing[p.uid];
+    }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    const sig = posts.map(p => p.id + ":" + (p.text || "").length + ":" + (p.mediaURL ? 1 : 0)).join("|");
+    if (sig === lastFeedSignature && posts.length > 0) {
+      posts.forEach(p => {
+        const l = document.querySelector('[data-like="' + p.id + '"]');
+        if (l) l.textContent = "♡ Like · " + (p.likesCount || 0);
+      });
+      return;
+    }
+    lastFeedSignature = sig;
+
+    $("feed-list").innerHTML = posts.length
+      ? posts.map(p => {
+          let mediaHtml = "";
+          if (p.mediaURL) {
+            const ytMatch = p.mediaURL.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([a-zA-Z0-9_-]{11})/);
+            if (ytMatch) {
+              mediaHtml = '<iframe class="feed-media" style="width:100%;height:315px;border:0" src="https://' + 'www.' + 'youtube' + '.com/embed/' + ytMatch[1] + '" allowfullscreen></iframe>';
+            } else if (p.mediaType && p.mediaType.startsWith("video")) {
+              mediaHtml = '<video class="feed-media" controls playsinline src="' + esc(p.mediaURL) + '"></video>';
+            } else {
+              mediaHtml = '<img class="feed-media" style="cursor:pointer" onclick="openPhoto(this.src)" src="' + esc(p.mediaURL) + '" alt="Post media">';
+            }
+          }
+          const delBtn = (p.uid === user.uid || isAdmin) ? '<button type="button" class="btn ghost small" data-delete-post="' + p.id + '">Delete</button>' : "";
+          const repBtn = (p.uid !== user.uid) ? '<button type="button" class="btn ghost small" data-report-post="' + p.id + '">Report</button>' : "";
+          return '<article class="post">' +
+            '<div class="row" style="cursor:pointer" data-feed-prof="' + p.uid + '"><img class="avatar sm" src="' + esc(avatarUrl(p)) + '" alt=""><div><b>' + esc(displayNameFor(p.uid, p)) + '</b><small class="muted"> · ' + (p.kind === "reel" ? "Reel" : "Writing") + '</small></div></div>' +
+            '<p style="white-space:pre-wrap;margin:12px 0">' + esc(p.text || "") + '</p>' +
+            mediaHtml +
+            '<div class="post-actions">' +
+              '<button type="button" class="btn ghost small" data-like="' + p.id + '">♡ Like · ' + (p.likesCount || 0) + '</button>' +
+              delBtn + repBtn +
+            '</div>' +
+          '</article>';
+        }).join("")
+      : '<div class="card empty">No posts yet. Share the first kind thought.</div>';
+
+    posts.forEach(p => {
+      const profEl = document.querySelector('[data-feed-prof="' + p.uid + '"]');
+      if (profEl && p.uid !== user.uid) profEl.onclick = () => openPublicProfile(p.uid);
+      const l = document.querySelector('[data-like="' + p.id + '"]');
+      if (l) l.onclick = () => likePost(p.id);
+      const d = document.querySelector('[data-delete-post="' + p.id + '"]');
+      if (d) d.onclick = () => db.ref("posts/" + p.id).remove();
+      const r = document.querySelector('[data-report-post="' + p.id + '"]');
+      if (r) r.onclick = () => openReport({type: "post", id: p.id, owner: p.uid});
+    });
+  });
+}
+$("publish-post").onclick = async () => {
+  const text = $("post-text").value.trim();
+  const file = $("post-media").files[0];
+  const linkUrl = $("post-video-url").value.trim();
+  const kind = $("post-kind").value;
+  if (!text && !file && !linkUrl) return toast("post-status", "Write something, add media, or paste a video link.");
+  try {
+    toast("post-status", "Publishing…");
+    let mediaURL = "", mediaType = "";
+    if (file) {
+      mediaURL = await uploadMedia(file);
+      mediaType = file.type;
+    } else if (linkUrl) {
+      mediaURL = linkUrl;
+      mediaType = "video/external";
+    }
+    await db.ref("posts").push({
+      uid: user.uid,
+      displayName: myProfile.displayName || "Member",
+      photoURL: myProfile.photoURL || "",
+      text,
+      kind,
+      mediaURL,
+      mediaType,
+      likesCount: 0,
+      createdAt: firebase.database.ServerValue.TIMESTAMP
+    });
+    $("post-text").value = "";
+    $("post-media").value = "";
+    $("post-video-url").value = "";
+    toast("post-status", "Published.");
+    setTimeout(() => toast("post-status", ""), 2500);
+  } catch (e) {
+    toast("post-status", e.message);
+  }
+};
+
+async function likePost(id) {
+  const ref = db.ref("postLikes/" + id + "/" + user.uid);
+  const s = await ref.once("value");
+  if (s.exists()) await ref.remove();
+  else await ref.set(true);
+  const likes = await db.ref("postLikes/" + id).once("value");
+  await db.ref("posts/" + id + "/likesCount").set(Object.keys(likes.val() || {}).length);
+}
+function chatId(a, b) {
+  return [a, b].sort().join("_");
+}
+
+function getMessagesPath() {
+  if (!activeChat) return "";
+  return activeChat.isGroup
+    ? "groupChats/" + activeChat.groupId + "/messages"
+    : "privateChats/" + activeChat.cid + "/messages";
+}
+
+function getTypingPath() {
+  if (!activeChat) return "";
+  return activeChat.isGroup
+    ? "groupChats/" + activeChat.groupId + "/typing/" + user.uid
+    : "privateChats/" + activeChat.cid + "/typing/" + user.uid;
+}
+
+function enterSelectionMode(msgId) {
+  if (msgId) selectedMsgIds.add(msgId);
+  $("selection-bar").classList.remove("hidden");
+  updateSelectionUI();
+}
+
+function exitSelectionMode() {
+  selectedMsgIds.clear();
+  $("selection-bar").classList.add("hidden");
+  document.querySelectorAll(".message.selected-msg").forEach(el => el.classList.remove("selected-msg"));
+}
+
+function updateSelectionUI() {
+  const count = selectedMsgIds.size;
+  $("sel-count").textContent = count;
+  if (count === 0) {
+    exitSelectionMode();
+    return;
+  }
+  document.querySelectorAll("[data-msg-id]").forEach(el => {
+    el.classList.toggle("selected-msg", selectedMsgIds.has(el.dataset.msgId));
+  });
+  let allMine = true;
+  selectedMsgIds.forEach(id => {
+    const m = currentMsgsMap[id];
+    if (!m || m.uid !== user.uid) allMine = false;
+  });
+  $("sel-del-all-btn").classList.toggle("hidden", !allMine);
+}
+
+$("sel-cancel-btn").onclick = exitSelectionMode;
+$("sel-all-btn").onclick = () => {
+  Object.keys(currentMsgsMap).forEach(id => selectedMsgIds.add(id));
+  updateSelectionUI();
+};
+$("sel-clear-btn").onclick = () => {
+  exitSelectionMode();
+  $("menu-clear-chat").click();
+};
+$("sel-del-me-btn").onclick = async () => {
+  const path = getMessagesPath();
+  for (const id of selectedMsgIds) {
+    await db.ref(path + "/" + id + "/hiddenFor/" + user.uid).set(true);
+  }
+  exitSelectionMode();
+};
+$("sel-del-all-btn").onclick = async () => {
+  if (!confirm("Delete selected message(s) for everyone?")) return;
+  const path = getMessagesPath();
+  for (const id of selectedMsgIds) {
+    await db.ref(path + "/" + id).remove();
+  }
+  exitSelectionMode();
+};
+$("sel-forward-btn").onclick = () => {
+  const items = [];
+  selectedMsgIds.forEach(id => {
+    const m = currentMsgsMap[id];
+    if (m && !m.oneTime) items.push(m);
+  });
+  if (!items.length) return alert("One-time view messages cannot be forwarded.");
+  exitSelectionMode();
+  openForwardModal(items);
+};
+
+async function openChat(id, p) {
+  try {
+    const [b1, b2] = await Promise.all([
+      db.ref("blocks/" + id + "/" + user.uid).once("value"),
+      db.ref("blocks/" + user.uid + "/" + id).once("value")
+    ]);
+    if (b1.exists() || b2.exists()) {
+      return alert("This conversation is unavailable because one account has blocked the other.");
+    }
+  } catch (e) {}
+
+  const cid = chatId(user.uid, id);
+  activeChat = {isGroup: false, cid, uid: id, profile: p || {}};
+  exitSelectionMode();
+  $("convo-header").classList.add("hidden");
+  $("conversation-list").classList.add("hidden");
+  $("archived-list").classList.add("hidden");
+  $("private-chat").classList.remove("hidden");
+
+  $("menu-save-contact").classList.remove("hidden");
+  $("menu-group-info").classList.add("hidden");
+  $("menu-block-chat").classList.remove("hidden");
+
+  await db.ref("userChats/" + user.uid + "/" + cid + "/unreadCount").set(0);
+  updateChatHeader();
+  listenMessages();
+}
+
+async function openGroupChat(groupId) {
+  const gSnap = await db.ref("groups/" + groupId).once("value");
+  const g = gSnap.val();
+  if (!g || !g.members || !g.members[user.uid]) {
+    return alert("You are no longer a member of this group.");
+  }
+  const cid = "group_" + groupId;
+  activeChat = {isGroup: true, cid, groupId, group: g};
+  exitSelectionMode();
+  $("convo-header").classList.add("hidden");
+  $("conversation-list").classList.add("hidden");
+  $("archived-list").classList.add("hidden");
+  $("private-chat").classList.remove("hidden");
+
+  $("menu-save-contact").classList.add("hidden");
+  $("menu-group-info").classList.remove("hidden");
+  $("menu-block-chat").classList.add("hidden");
+  
+await db.ref("userChats/" + user.uid + "/" + cid + "/unreadCount").set(0);
+  if (window.activeGroupRef) window.activeGroupRef.off();
+  window.activeGroupRef = db.ref("groups/" + groupId);
+  window.activeGroupRef.on("value", snap => {
+    if (!activeChat || activeChat.groupId !== groupId) return;
+    activeChat.group = snap.val() || {};
+    updateChatHeader();
+  });
+  updateChatHeader();
+  listenMessages();
+}
+
+function updateChatHeader() {
+  if (!activeChat) return;
+  const composerEl = document.querySelector("#private-chat .composer");
+  if (activeChat.isGroup) {
+    const g = activeChat.group || {};
+    const amAdmin = !!(g.admins && g.admins[user.uid]);
+    const msgLocked = !!g.onlyAdminsMessage && !amAdmin;
+    $("chat-title").textContent = g.name || "Group";
+    $("chat-avatar").src = g.photoURL || DEFAULT_AVATAR;
+    const count = Object.keys(g.members || {}).length;
+    $("chat-subtitle").innerHTML = count + " members · Tap to manage";
+    if (composerEl) composerEl.classList.toggle("hidden", msgLocked);
+    toast("chat-status", msgLocked ? "🔒 Only group admins can send messages in this group." : "");
+  } else {
+    const p = peopleCache[activeChat.uid] || activeChat.profile || {};
+    $("chat-title").textContent = displayNameFor(activeChat.uid, p);
+    $("chat-avatar").src = avatarUrl(p);
+    $("chat-subtitle").innerHTML = formatPresence(p) || "Tap to view profile";
+    if (composerEl) composerEl.classList.remove("hidden");
+    toast("chat-status", "");
+  }
+}
+$("chat-header-info").onclick = () => {
+  if (!activeChat) return;
+  if (activeChat.isGroup) openGroupManageModal(activeChat.groupId);
+  else openPublicProfile(activeChat.uid);
+};
+
+$("chat-menu-btn").onclick = async e => {
+  e.stopPropagation();
+  if (activeChat) {
+    const cSnap = await db.ref("userChats/" + user.uid + "/" + activeChat.cid).once("value");
+    const c = cSnap.val() || {};
+    $("menu-mute-chat").textContent = c.muted ? "Unmute notifications" : "Mute notifications";
+    $("menu-archive-chat").textContent = c.archived ? "Unarchive chat" : "Archive chat";
+  }
+  $("chat-menu-drop").classList.toggle("hidden");
+};
+
+document.addEventListener("click", e => {
+  if (!e.target.closest(".menu-wrap")) {
+    document.querySelectorAll(".menu-drop").forEach(m => m.classList.add("hidden"));
+  }
+});
+
+$("menu-save-contact").onclick = () => {
+  $("chat-menu-drop").classList.add("hidden");
+  if (activeChat && !activeChat.isGroup) {
+    promptSaveContact(activeChat.uid, peopleCache[activeChat.uid] || activeChat.profile);
+    updateChatHeader();
+  }
+};
+$("menu-group-info").onclick = () => {
+  $("chat-menu-drop").classList.add("hidden");
+  if (activeChat && activeChat.isGroup) openGroupManageModal(activeChat.groupId);
+};
+$("menu-mute-chat").onclick = async () => {
+  $("chat-menu-drop").classList.add("hidden");
+  if (!activeChat) return;
+  const ref = db.ref("userChats/" + user.uid + "/" + activeChat.cid);
+  const s = await ref.once("value");
+  const cur = !!(s.val() && s.val().muted);
+  await ref.update({muted: !cur});
+  alert(!cur ? "Chat muted." : "Chat unmuted.");
+};
+$("menu-archive-chat").onclick = async () => {
+  $("chat-menu-drop").classList.add("hidden");
+  if (!activeChat) return;
+  const ref = db.ref("userChats/" + user.uid + "/" + activeChat.cid);
+  const s = await ref.once("value");
+  const cur = !!(s.val() && s.val().archived);
+  await ref.update({archived: !cur});
+  $("close-chat").click();
+};
+$("menu-clear-chat").onclick = async () => {
+  $("chat-menu-drop").classList.add("hidden");
+  if (!activeChat) return;
+  if (!confirm("Clear this chat history for you?")) return;
+  await db.ref("userChats/" + user.uid + "/" + activeChat.cid).update({
+    clearedAt: firebase.database.ServerValue.TIMESTAMP
+  });
+  listenMessages();
+};
+$("menu-block-chat").onclick = async () => {
+  $("chat-menu-drop").classList.add("hidden");
+  if (!activeChat || activeChat.isGroup) return;
+  if (!confirm("Block " + displayNameFor(activeChat.uid) + "? Neither of you will be able to message each other.")) return;
+  await db.ref("blocks/" + user.uid + "/" + activeChat.uid).set(true);
+  alert("User blocked.");
+  $("close-chat").click();
+};
+let typingListenerRef = null;
+async function listenMessages() {
+  const path = getMessagesPath();
+  const clearSnap = await db.ref("userChats/" + user.uid + "/" + activeChat.cid + "/clearedAt").once("value");
+  const clearedAt = clearSnap.val() || 0;
+
+  if (chatListener && window.lastMsgRef) window.lastMsgRef.off("value", chatListener);
+  const ref = db.ref(path);
+  window.lastMsgRef = ref;
+
+  if (typingListenerRef) typingListenerRef.off();
+  const tBase = activeChat.isGroup
+    ? db.ref("groupChats/" + activeChat.groupId + "/typing")
+    : db.ref("privateChats/" + activeChat.cid + "/typing");
+  typingListenerRef = tBase;
+  tBase.on("value", ts => {
+    if (!activeChat) return;
+    const tMap = ts.val() || {};
+    const typers = Object.keys(tMap).filter(uid => uid !== user.uid && tMap[uid]);
+    if (typers.length) {
+      $("chat-subtitle").innerHTML = '<span class="typing-txt">' + (activeChat.isGroup ? esc(displayNameFor(typers[0])) + " is typing…" : "typing…") + '</span>';
+    } else {
+      updateChatHeader();
+    }
+  });
+
+  chatListener = ref.limitToLast(100).on("value", s => {
+    const raw = s.val() || {};
+    const msgs = Object.entries(raw)
+      .map(([id, m]) => ({id, ...m}))
+      .filter(m => (!m.createdAt || m.createdAt > clearedAt) && !(m.hiddenFor && m.hiddenFor[user.uid]));
+
+    currentMsgsMap = {};
+    msgs.forEach(m => { currentMsgsMap[m.id] = m; });
+
+    $("private-chat-window").innerHTML = msgs.map(m => {
+      const isMine = m.uid === user.uid;
+      const senderLabel = activeChat.isGroup && !isMine ? '<b style="font-size:.76rem;display:block;margin-bottom:2px">' + esc(displayNameFor(m.uid)) + '</b>' : "";
+      const fwdHtml = m.forwarded ? '<span class="fwd-tag">↪ Forwarded</span>' : "";
+      let body = "";
+      if (m.oneTime) {
+        const openedByMe = m.openedBy && m.openedBy[user.uid];
+        if (isMine) {
+          body = '<span class="muted">① One-time message sent</span>';
+        } else if (openedByMe) {
+          body = '<span class="muted" style="font-style:italic">① Opened</span>';
+        } else {
+          body = '<button type="button" class="btn small" data-open-ot="' + m.id + '">① Tap to view once</button>';
+        }
+      } else {
+        if (m.type === "text") body = esc(m.text);
+        else if (m.type === "image") body = '<img class="feed-media" style="cursor:pointer" onclick="openPhoto(this.src)" src="' + esc(m.url) + '" alt="Photo">';
+        else if (m.type === "video") body = '<video class="feed-media" controls playsinline src="' + esc(m.url) + '"></video>';
+        else if (m.type === "audio") body = '<audio controls src="' + esc(m.url) + '"></audio>';
+      }
+      const who = isMine ? "You" : esc(displayNameFor(m.uid));
+      const when = m.createdAt ? new Date(m.createdAt).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "now";
+      const isSel = selectedMsgIds.has(m.id);
+
+      return '<div class="message ' + (isMine ? "mine" : "") + (isSel ? " selected-msg" : "") + '" data-msg-id="' + m.id + '">' +
+        senderLabel + fwdHtml + body +
+        '<div class="row between" style="gap:8px;margin-top:4px">' +
+          '<small>' + who + ' · ' + when + '</small>' +
+          '<div class="menu-wrap">' +
+            '<button type="button" class="btn ghost small" style="padding:1px 6px;font-size:.75rem" data-msg-menu="' + m.id + '">⋮</button>' +
+            '<div id="mmenu-' + m.id + '" class="menu-drop hidden">' +
+              (!m.oneTime ? '<button type="button" data-m-fwd="' + m.id + '">↪ Forward</button>' : '') +
+              '<button type="button" data-m-delme="' + m.id + '">Delete for me</button>' +
+              (isMine ? '<button type="button" data-m-delall="' + m.id + '" style="color:var(--danger)">Delete for everyone</button>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("") || '<div class="empty">Say hello! Hold any message for 2s to multi-select.</div>';
+
+    $("private-chat-window").scrollTop = $("private-chat-window").scrollHeight;
+
+    msgs.forEach(m => {
+      const box = document.querySelector('[data-msg-id="' + m.id + '"]');
+      if (box) {
+        const startHold = e => {
+          if (e.target.closest("button,video,audio,img")) return;
+          holdTimer = setTimeout(() => enterSelectionMode(m.id), 2000);
+        };
+        const cancelHold = () => { if (holdTimer) clearTimeout(holdTimer); };
+        box.onmousedown = startHold;
+        box.ontouchstart = startHold;
+        box.onmouseup = cancelHold;
+        box.onmouseleave = cancelHold;
+        box.ontouchend = cancelHold;
+        box.onclick = e => {
+          if (selectedMsgIds.size > 0 && !e.target.closest("button")) {
+            if (selectedMsgIds.has(m.id)) selectedMsgIds.delete(m.id);
+            else selectedMsgIds.add(m.id);
+            updateSelectionUI();
+          }
+        };
+      }
+
+      const otBtn = document.querySelector('[data-open-ot="' + m.id + '"]');
+      if (otBtn) otBtn.onclick = async () => {
+        await db.ref(path + "/" + m.id + "/openedBy/" + user.uid).set(true);
+        let otHtml = "";
+        if (m.type === "text") otHtml = '<p style="font-size:1.1rem;white-space:pre-wrap">' + esc(m.text) + '</p>';
+        else if (m.type === "image") otHtml = '<img class="feed-media" src="' + esc(m.url) + '" alt="One-time photo">';
+        else if (m.type === "video") otHtml = '<video class="feed-media" controls autoplay playsinline src="' + esc(m.url) + '"></video>';
+        else if (m.type === "audio") otHtml = '<audio controls autoplay src="' + esc(m.url) + '"></audio>';
+        $("ot-body").innerHTML = otHtml;
+        $("onetime-modal").classList.add("open");
+      };
+
+      const mBtn = document.querySelector('[data-msg-menu="' + m.id + '"]');
+      if (mBtn) mBtn.onclick = e => {
+        e.stopPropagation();
+        document.querySelectorAll(".menu-drop").forEach(x => { if (x.id !== "mmenu-" + m.id) x.classList.add("hidden"); });
+        $("mmenu-" + m.id).classList.toggle("hidden");
+      };
+      const fBtn = document.querySelector('[data-m-fwd="' + m.id + '"]');
+      if (fBtn) fBtn.onclick = () => { $("mmenu-" + m.id).classList.add("hidden"); openForwardModal([m]); };
+      const dmBtn = document.querySelector('[data-m-delme="' + m.id + '"]');
+      if (dmBtn) dmBtn.onclick = () => { $("mmenu-" + m.id).classList.add("hidden"); db.ref(path + "/" + m.id + "/hiddenFor/" + user.uid).set(true); };
+      const daBtn = document.querySelector('[data-m-delall="' + m.id + '"]');
+      if (daBtn) daBtn.onclick = () => {
+        $("mmenu-" + m.id).classList.add("hidden");
+        if (confirm("Delete this message for everyone?")) db.ref(path + "/" + m.id).remove();
+      };
+    });
+  });
+}
+
+$("ot-close").onclick = () => {
+  $("ot-body").innerHTML = "";
+  $("onetime-modal").classList.remove("open");
+};
+
+$("one-time-toggle").onclick = () => {
+  oneTimeMode = !oneTimeMode;
+  $("one-time-toggle").classList.toggle("active-toggle", oneTimeMode);
+  toast("chat-status", oneTimeMode ? "① One-time view ON for next message" : "");
+};
+
+async function sendMessageToTarget(targetInfo, data) {
+  const payload = {
+    ...data,
+    uid: user.uid,
+    createdAt: firebase.database.ServerValue.TIMESTAMP
+  };
+  const preview = data.oneTime ? "① One-time message" : (data.type === "text" ? data.text.slice(0, 60) : ("Sent " + data.type));
+
+  if (targetInfo.isGroup) {
+    const gid = targetInfo.groupId;
+    const cid = "group_" + gid;
+    await db.ref("groupChats/" + gid + "/messages").push(payload);
+    const gSnap = await db.ref("groups/" + gid).once("value");
+    const g = gSnap.val() || {};
+    const members = Object.keys(g.members || {});
+    for (const mUid of members) {
+      await db.ref("userChats/" + mUid + "/" + cid).update({
+        isGroup: true,
+        groupId: gid,
+        groupName: g.name || "Group",
+groupPhoto: g.photoURL || "",
+        lastPreview: displayNameFor(user.uid) + ": " + preview,
+        lastSenderUid: user.uid,
+        unreadCount: mUid === user.uid ? 0 : firebase.database.ServerValue.increment(1),
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
+      });
+    }
+  } else {
+    const otherUid = targetInfo.uid;
+    const cid = chatId(user.uid, otherUid);
+    await db.ref("privateChats/" + cid + "/messages").push(payload);
+    await db.ref("userChats/" + user.uid + "/" + cid).update({
+      isGroup: false,
+      otherUid,
+      lastPreview: preview,
+      lastSenderUid: user.uid,
+      unreadCount: 0,
+      updatedAt: firebase.database.ServerValue.TIMESTAMP
+    });
+    await db.ref("userChats/" + otherUid + "/" + cid).update({
+      isGroup: false,
+      otherUid: user.uid,
+      lastPreview: preview,
+      lastSenderUid: user.uid,
+      unreadCount: firebase.database.ServerValue.increment(1),
+      updatedAt: firebase.database.ServerValue.TIMESTAMP
+    });
+  }
+}
+
+async function sendPrivateMessage(data) {
+  if (!activeChat) return;
+  const fullData = {...data, oneTime: oneTimeMode};
+  if (oneTimeMode) {
+    oneTimeMode = false;
+    $("one-time-toggle").classList.remove("active-toggle");
+    toast("chat-status", "");
+  }
+  await sendMessageToTarget(activeChat, fullData);
+}
+
+$("send-private").onclick = async () => {
+  const text = $("private-message-input").value.trim();
+  if (!text) return;
+  const tPath = getTypingPath();
+  if (tPath) db.ref(tPath).set(false);
+  await sendPrivateMessage({type: "text", text});
+  $("private-message-input").value = "";
+};
+
+$("private-message-input").oninput = () => {
+  const tPath = getTypingPath();
+  if (!tPath) return;
+  db.ref(tPath).set(true);
+  if (!activeChat.isGroup) {
+    db.ref("userChats/" + activeChat.uid + "/" + activeChat.cid + "/otherTyping").set(true);
+  }
+   clearTimeout(typingTimeout);
+  typingTimeout = setTimeout(() => {
+    db.ref(tPath).set(false);
+    if (activeChat && !activeChat.isGroup) {
+      db.ref("userChats/" + activeChat.uid + "/" + activeChat.cid + "/otherTyping").set(false);
+    }
+  }, 2000);
+};
+
+$("private-message-input").onkeydown = e => {
+  if (e.key === "Enter") $("send-private").click();
+};
+
+$("emoji-toggle").onclick = () => $("emoji-bar").classList.toggle("hidden");
+document.querySelectorAll("[data-emoji]").forEach(b => {
+  b.onclick = () => {
+    const inp = $("private-message-input");
+    inp.value += b.dataset.emoji;
+    inp.focus();
+  };
+});
+
+$("chat-photo").onchange = async e => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  try {
+    for (let i = 0; i < files.length; i++) {
+      toast("chat-status", "Sending photo " + (i + 1) + " of " + files.length + "…");
+      const url = await compressImage(files[i], 900, 0.72);
+      await sendPrivateMessage({type: "image", url});
+    }
+    toast("chat-status", "");
+  } catch (err) {
+    toast("chat-status", "");
+    alert(err.message);
+  }
+  e.target.value = "";
+};
+
+$("chat-video").onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    toast("chat-status", "Sending video…");
+    const url = await fileToDataUrl(f, 6 * 1024 * 1024);
+    await sendPrivateMessage({type: "video", url});
+    toast("chat-status", "");
+  } catch (err) {
+    toast("chat-status", "");
+    alert(err.message);
+  }
+  e.target.value = "";
+};
+
+$("voice-message").onclick = async () => {
+  try {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+      $("voice-message").textContent = "🎙";
+      toast("chat-status", "Sending voice message…");
+      return;
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+    mediaRecorder = new MediaRecorder(stream);
+    audioChunks = [];
+    mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(audioChunks, {type: mediaRecorder.mimeType || "audio/webm"});
+      if (!blob.size || blob.size > 5 * 1024 * 1024) {
+        toast("chat-status", "");
+        return alert("Voice message empty or over 5 MB.");
+      }
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        await sendPrivateMessage({type: "audio", url: ev.target.result});
+        toast("chat-status", "");
+      };
+      reader.readAsDataURL(blob);
+    };
+    mediaRecorder.start();
+    $("voice-message").textContent = "⏹";
+    toast("chat-status", "Recording voice… tap ⏹ to send.");
+  } catch (e) {
+    toast("chat-status", "");
+    alert("Microphone error: " + e.message);
+  }
+};
+$("close-chat").onclick = () => {
+  const tPath = getTypingPath();
+  if (tPath) db.ref(tPath).set(false);
+  if (activeChat && !activeChat.isGroup) {
+    db.ref("userChats/" + activeChat.uid + "/" + activeChat.cid + "/otherTyping").set(false);
+  }
+  if (chatListener && window.lastMsgRef) window.lastMsgRef.off("value", chatListener);
+  if (typingListenerRef) typingListenerRef.off();
+  activeChat = null;
+  exitSelectionMode();
+  $("private-chat").classList.add("hidden");
+  $("convo-header").classList.remove("hidden");
+  $("conversation-list").classList.remove("hidden");
+  loadConversations();
+};
+
+$("toggle-archived").onclick = () => {
+  showArchived = !showArchived;
+  $("archived-list").classList.toggle("hidden", !showArchived);
+  $("conversation-list").classList.toggle("hidden", showArchived);
+};
+
+async function loadConversations() {
+  if (activeChat) return;
+  const s = await db.ref("userChats/" + user.uid).once("value");
+  renderConversationList(s.val() || {});
+}
+
+function renderConversationList(chatsObj) {
+  const all = Object.entries(chatsObj || {})
+    .map(([cid, c]) => ({cid, ...c}))
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+  const mainChats = all.filter(c => !c.archived);
+  const archChats = all.filter(c => !!c.archived);
+  $("archived-count").textContent = archChats.length;
+
+  const renderRows = list => list.map(c => {
+    const title = c.isGroup ? (c.groupName || "Group") : displayNameFor(c.otherUid);
+       const p = c.isGroup ? {photoURL: c.groupPhoto || ""} : (peopleCache[c.otherUid] || {});
+    const subText = c.otherTyping
+      ? '<span class="typing-txt">typing…</span>'
+      : esc(c.lastPreview || "Tap to open chat");
+    const unreadHtml = (c.unreadCount || 0) > 0 ? '<span class="badge">' + c.unreadCount + '</span>' : "";
+    const muteIcon = c.muted ? " 🔇" : "";
+    return '<div class="person" data-chat-row="' + c.cid + '">' +
+      '<img class="avatar sm" src="' + esc(avatarUrl(p)) + '" alt="">' +
+      '<div class="details"><b>' + esc(title) + muteIcon + '</b><p>' + subText + '</p></div>' +
+      unreadHtml +
+    '</div>';
+  }).join("");
+
+  $("conversation-list").innerHTML = mainChats.length
+    ? renderRows(mainChats)
+    : '<div class="empty">No active chats yet. Tap any person in People or create a Group!</div>';
+
+  $("archived-list").innerHTML = archChats.length
+    ? '<h3 style="margin-top:8px">📦 Archived Chats</h3>' + renderRows(archChats)
+    : '<div class="empty">No archived chats.</div>';
+
+  all.forEach(c => {
+    const row = document.querySelector('[data-chat-row="' + c.cid + '"]');
+    if (row) row.onclick = () => {
+      if (c.isGroup) openGroupChat(c.groupId);
+      else openChat(c.otherUid, peopleCache[c.otherUid] || {});
+    };
+  });
+}
+
+$("open-group-create").onclick = () => {
+  $("new-group-name").value = "";
+  $("new-group-members").innerHTML = Object.entries(peopleCache)
+    .filter(([id, p]) => id !== user.uid && !p.suspended)
+    .map(([id, p]) => '<label style="display:flex;align-items:center;gap:8px;padding:5px 0;font-weight:400"><input type="checkbox" class="grp-mem-cb" value="' + id + '" style="width:auto"> ' + esc(displayNameFor(id, p)) + '</label>')
+    .join("") || '<span class="muted">No other members available.</span>';
+  $("group-create-modal").classList.add("open");
+};
+$("group-create-close").onclick = () => $("group-create-modal").classList.remove("open");
+
+$("create-group-submit").onclick = async () => {
+  const name = $("new-group-name").value.trim();
+  if (!name) return alert("Enter a group name.");
+  const members = {[user.uid]: true};
+  document.querySelectorAll(".grp-mem-cb:checked").forEach(cb => { members[cb.value] = true; });
+  const gRef = db.ref("groups").push();
+  const gid = gRef.key;
+  await gRef.set({
+    id: gid,
+    name,
+    admins: {[user.uid]: true},
+    members,
+    createdAt: firebase.database.ServerValue.TIMESTAMP
+  });
+  for (const mUid of Object.keys(members)) {
+    await db.ref("userChats/" + mUid + "/group_" + gid).set({
+      isGroup: true,
+      groupId: gid,
+      groupName: name,
+      lastPreview: "Group created",
+      unreadCount: mUid === user.uid ? 0 : 1,
+      updatedAt: firebase.database.ServerValue.TIMESTAMP
+    });
+  }
+  $("group-create-modal").classList.remove("open");
+  openGroupChat(gid);
+};
+
+async function openGroupManageModal(gid) {
+  const gSnap = await db.ref("groups/" + gid).once("value");
+  const g = gSnap.val();
+  if (!g) return;
+  if (activeChat && activeChat.groupId === gid) activeChat.group = g;
+  const amAdmin = !!(g.admins && g.admins[user.uid]);
+  const locked = !!g.onlyAdminsEditInfo;
+  const canEditInfo = amAdmin || !locked;
+  const memberIds = Object.keys(g.members || {});
+  const nonMembers = Object.entries(peopleCache).filter(([id, p]) => !g.members[id] && !p.suspended);
+
+  let infoEditHtml = "";
+  if (canEditInfo) {
+    infoEditHtml =
+      '<div class="card" style="background:var(--soft);padding:12px;margin-bottom:12px">' +
+        '<div class="row" style="margin-bottom:8px">' +
+          '<img class="avatar" src="' + esc(g.photoURL || DEFAULT_AVATAR) + '" alt="">' +
+          '<div class="grow">' +
+            '<input id="gm-edit-name" maxlength="40" value="' + esc(g.name || "") + '" placeholder="Group name">' +
+            '<label class="btn ghost small" style="display:inline-block;margin-top:6px">Change Group DP<input id="gm-edit-photo" type="file" accept="image/*" hidden></label>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="btn small full" id="gm-save-info">Save Group Name & DP</button>' +
+      '</div>';
+  } else {
+    infoEditHtml =
+      '<div class="row" style="margin-bottom:10px">' +
+        '<img class="avatar" src="' + esc(g.photoURL || DEFAULT_AVATAR) + '" alt="">' +
+        '<div><b>' + esc(g.name || "Group") + '</b><div class="muted" style="font-size:.8rem">🔒 Only admins can edit group name & DP</div></div>' +
+      '</div>';
+  }
+
+   const chatLocked = !!g.onlyAdminsMessage;
+  let adminLockHtml = "";
+  if (amAdmin) {
+    adminLockHtml =
+      '<label class="row" style="margin:8px 0;font-size:.86rem;cursor:pointer">' +
+        '<input type="checkbox" id="gm-lock-toggle" style="width:auto" ' + (locked ? "checked" : "") + '> ' +
+        'Only admins can change group name & DP' +
+      '</label>' +
+      '<label class="row" style="margin:8px 0;font-size:.86rem;cursor:pointer">' +
+        '<input type="checkbox" id="gm-msg-lock-toggle" style="width:auto" ' + (chatLocked ? "checked" : "") + '> ' +
+        'Only admins can send messages in this group' +
+      '</label>';
+  }
+
+  let addHtml = "";
+  if (amAdmin && nonMembers.length) {
+    addHtml = '<div class="row" style="margin:10px 0"><select id="gm-add-sel">' +
+      nonMembers.map(([id, p]) => '<option value="' + id + '">' + esc(displayNameFor(id, p)) + '</option>').join("") +
+      '</select><button type="button" class="btn small" id="gm-add-btn">Add</button></div>';
+  }
+
+  $("gm-title").textContent = g.name + " (" + memberIds.length + ")";
+  $("gm-body").innerHTML = infoEditHtml + adminLockHtml + addHtml + memberIds.map(id => {
+    const p = peopleCache[id] || {};
+    const isAdm = !!(g.admins && g.admins[id]);
+    let btns = "";
+    if (amAdmin && id !== user.uid) {
+      btns += isAdm
+        ? '<button type="button" class="btn ghost small" data-gm-demote="' + id + '">Remove Admin</button>'
+        : '<button type="button" class="btn secondary small" data-gm-promote="' + id + '">Make Admin</button>';
+      btns += '<button type="button" class="btn danger small" data-gm-kick="' + id + '">Remove</button>';
+    }
+    return '<div class="person" style="cursor:default">' +
+      '<img class="avatar sm" src="' + esc(avatarUrl(p)) + '" alt="">' +
+      '<div class="details"><b>' + esc(displayNameFor(id, p)) + '</b>' + (isAdm ? ' <span class="badge">Admin</span>' : '') + '</div>' +
+      btns +
+    '</div>';
+  }).join("");
+
+  const saveInfoBtn = $("gm-save-info");
+  if (saveInfoBtn) saveInfoBtn.onclick = async () => {
+    const newName = $("gm-edit-name").value.trim();
+    if (!newName) return alert("Group name cannot be empty.");
+    let newPhoto = g.photoURL || "";
+    const f = $("gm-edit-photo").files[0];
+    if (f) {
+      try {
+        newPhoto = await compressImage(f, 320, 0.75);
+      } catch (e) {
+        return alert(e.message);
+      }
+    }
+    await db.ref("groups/" + gid).update({name: newName, photoURL: newPhoto});
+    for (const mUid of memberIds) {
+      await db.ref("userChats/" + mUid + "/group_" + gid).update({groupName: newName, groupPhoto: newPhoto});
+    }
+    if (activeChat && activeChat.groupId === gid) {
+      activeChat.group.name = newName;
+      activeChat.group.photoURL = newPhoto;
+      updateChatHeader();
+    }
+    openGroupManageModal(gid);
+  };
+
+  const lockToggle = $("gm-lock-toggle");
+  if (lockToggle) lockToggle.onchange = async () => {
+    await db.ref("groups/" + gid + "/onlyAdminsEditInfo").set(lockToggle.checked);
+    openGroupManageModal(gid);
+  };
+  const msgLockToggle = $("gm-msg-lock-toggle");
+  if (msgLockToggle) msgLockToggle.onchange = async () => {
+    await db.ref("groups/" + gid + "/onlyAdminsMessage").set(msgLockToggle.checked);
+    openGroupManageModal(gid);
+  };
+
+  const addBtn = $("gm-add-btn");
+  if (addBtn) addBtn.onclick = async () => {
+    const newId = $("gm-add-sel").value;
+    await db.ref("groups/" + gid + "/members/" + newId).set(true);
+    await db.ref("userChats/" + newId + "/group_" + gid).set({
+      isGroup: true, groupId: gid, groupName: g.name, groupPhoto: g.photoURL || "", lastPreview: "Added to group", unreadCount: 1, updatedAt: firebase.database.ServerValue.TIMESTAMP
+    });
+    openGroupManageModal(gid);
+  };
+
+  memberIds.forEach(id => {
+    const prom = document.querySelector('[data-gm-promote="' + id + '"]');
+    if (prom) prom.onclick = async () => { await db.ref("groups/" + gid + "/admins/" + id).set(true); openGroupManageModal(gid); };
+    const dem = document.querySelector('[data-gm-demote="' + id + '"]');
+    if (dem) dem.onclick = async () => { await db.ref("groups/" + gid + "/admins/" + id).remove(); openGroupManageModal(gid); };
+    const kick = document.querySelector('[data-gm-kick="' + id + '"]');
+    if (kick) kick.onclick = async () => {
+      await db.ref("groups/" + gid + "/members/" + id).remove();
+      await db.ref("groups/" + gid + "/admins/" + id).remove();
+      await db.ref("userChats/" + id + "/group_" + gid).remove();
+      openGroupManageModal(gid);
+    };
+  });
+
+  $("group-manage-modal").classList.add("open");
+}
+$("gm-close").onclick = () => { $("group-manage-modal").classList.remove("open"); updateChatHeader(); };
+async function openForwardModal(msgsArray) {
+  forwardQueue = msgsArray;
+  const cSnap = await db.ref("userChats/" + user.uid).once("value");
+  const chats = cSnap.val() || {};
+  const targets = [];
+  Object.values(chats).forEach(c => {
+    if (c.isGroup) targets.push({isGroup: true, groupId: c.groupId, label: "👥 " + (c.groupName || "Group")});
+  });
+  Object.entries(peopleCache).forEach(([id, p]) => {
+    if (id !== user.uid && !p.suspended) targets.push({isGroup: false, uid: id, label: "👤 " + displayNameFor(id, p)});
+  });
+
+  $("fwd-targets").innerHTML = targets.map((t, idx) =>
+    '<div class="person" data-fwd-idx="' + idx + '"><div class="details"><b>' + esc(t.label) + '</b></div><span class="btn small">Send</span></div>'
+  ).join("") || '<div class="empty">No recipients available.</div>';
+
+  targets.forEach((t, idx) => {
+    const row = document.querySelector('[data-fwd-idx="' + idx + '"]');
+    if (row) row.onclick = async () => {
+      for (const m of forwardQueue) {
+        await sendMessageToTarget(t, {type: m.type, text: m.text || "", url: m.url || "", forwarded: true});
+      }
+      $("forward-modal").classList.remove("open");
+      alert("Forwarded to " + t.label);
+    };
+  });
+  $("forward-modal").classList.add("open");
+}
+
+$("fwd-close").onclick = () => $("forward-modal").classList.remove("open");
+
+$("admin-open").onclick = () => $("admin-modal").classList.add("open");
+$("admin-close").onclick = () => $("admin-modal").classList.remove("open");
+
+$("admin-signin").onclick = async () => {
+  try {
+    await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    const email = (auth.currentUser.email || "").toLowerCase();
+    if (email !== ADMIN_EMAIL) {
+      toast("admin-status", "Access denied. Only " + ADMIN_EMAIL + " can access ADL Admin.");
+      return;
+    }
+    $("admin-modal").classList.remove("open");
+    showScreen("admin");
+    loadAdmin("reports");
+  } catch (e) {
+    toast("admin-status", e.message);
+  }
+};
+
+document.querySelectorAll("[data-admin-tab]").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("[data-admin-tab]").forEach(x => x.classList.toggle("active", x === b));
+    loadAdmin(b.dataset.adminTab);
+  };
+});
+
+async function requireAdmin() {
+  if (!user || (user.email || "").toLowerCase() !== ADMIN_EMAIL) throw Error("Admin access required.");
+}
+
+async function loadAdmin(tab) {
+  try {
+    await requireAdmin();
+    if (tab === "reports") {
+      const s = await db.ref("reports").once("value");
+      const r = s.val() || {};
+      $("admin-content").innerHTML = Object.entries(r).map(([id, x]) => {
+        const delPostHtml = x.targetType === "post"
+          ? '<button type="button" class="btn danger small" data-del-reported="' + esc(x.targetId) + '">Delete post</button>'
+          : "";
+        const susHtml = x.reportedUid
+          ? '<button type="button" class="btn danger small" data-sus-reported="' + esc(x.reportedUid) + '">Suspend user</button>'
+          : "";
+        return '<div class="post">' +
+          '<b>' + esc(x.reason) + '</b> <small class="muted">(' + esc(x.status || "open") + ')</small>' +
+          '<p>' + esc(x.detail || "No extra details") + '</p>' +
+          '<small class="muted">Target: ' + esc(x.targetType) + ' · ' + esc(x.targetId) + '</small>' +
+          '<div class="post-actions">' +
+            delPostHtml +
+            susHtml +
+            '<button type="button" class="btn small" data-resolve="' + id + '">Mark reviewed</button>' +
+            '<button type="button" class="btn ghost small" data-del-report="' + id + '">Dismiss</button>' +
+          '</div>' +
+        '</div>';
+      }).join("") || '<div class="empty">No open reports.</div>';
+
+      Object.entries(r).forEach(([id, x]) => {
+        const delPostBtn = document.querySelector('[data-del-reported="' + x.targetId + '"]');
+        if (delPostBtn) delPostBtn.onclick = async () => {
+          if (!confirm("Delete this reported post permanently?")) return;
+          await db.ref("posts/" + x.targetId).remove();
+          await db.ref("reports/" + id).update({status: "post deleted", reviewedAt: firebase.database.ServerValue.TIMESTAMP});
+          loadAdmin("reports");
+        };
+        const susBtn = document.querySelector('[data-sus-reported="' + x.reportedUid + '"]');
+        if (susBtn) susBtn.onclick = async () => {
+          if (!confirm("Suspend this user account?")) return;
+          await db.ref("profiles/" + x.reportedUid).update({suspended: true});
+          await db.ref("reports/" + id).update({status: "user suspended", reviewedAt: firebase.database.ServerValue.TIMESTAMP});
+          loadAdmin("reports");
+        };
+        const resBtn = document.querySelector('[data-resolve="' + id + '"]');
+        if (resBtn) resBtn.onclick = () => db.ref("reports/" + id).update({status: "reviewed", reviewedAt: firebase.database.ServerValue.TIMESTAMP}).then(() => loadAdmin("reports"));
+        const disBtn = document.querySelector('[data-del-report="' + id + '"]');
+        if (disBtn) disBtn.onclick = () => db.ref("reports/" + id).remove().then(() => loadAdmin("reports"));
+      });
+    } else {
+      const s = await db.ref("profiles").once("value");
+      const all = s.val() || {};
+      $("admin-content").innerHTML = Object.entries(all).map(([id, p]) => {
+        const statusBadge = p.suspended
+          ? '<span style="color:var(--danger);font-size:.78rem">● Suspended</span>'
+          : '<span style="color:var(--sage);font-size:.78rem">● Active</span>';
+        return '<div class="person" style="cursor:default">' +
+          '<img class="avatar sm" src="' + esc(avatarUrl(p)) + '" alt="">' +
+          '<div class="details">' +
+            '<b>' + esc(p.displayName || "Member") + '</b> ' + statusBadge +
+            '<p>' + esc(p.bio || "No bio") + ' · <small>' + esc(id) + '</small></p>' +
+          '</div>' +
+          '<button type="button" class="btn ' + (p.suspended ? "secondary" : "danger") + ' small" data-toggle-sus="' + id + '">' + (p.suspended ? "Unsuspend (Open)" : "Suspend") + '</button>' +
+        '</div>';
+      }).join("") || '<div class="empty">No members.</div>';
+
+      Object.entries(all).forEach(([id, p]) => {
+        const togBtn = document.querySelector('[data-toggle-sus="' + id + '"]');
+        if (togBtn) togBtn.onclick = async () => {
+          const nextState = !p.suspended;
+          if (!confirm(nextState ? "Suspend this user?" : "Re-open this user's account?")) return;
+          await db.ref("profiles/" + id).update({suspended: nextState});
+          loadAdmin("members");
+        };
+      });
+    }
+  } catch (e) {
+    $("admin-content").textContent = e.message;
+  }
+}
+
+function openReport(target) {
+  reportTarget = target;
+  $("report-modal").classList.add("open");
+}
+$("report-cancel").onclick = () => $("report-modal").classList.remove("open");
+$("report-submit").onclick = async () => {
+  if (!reportTarget) return;
+  await db.ref("reports").push({
+    reporterUid: user.uid,
+    targetType: reportTarget.type,
+    targetId: reportTarget.id,
+    reportedUid: reportTarget.owner || null,
+    reason: $("report-reason").value,
+    detail: $("report-detail").value.trim(),
+    status: "open",
+    createdAt: firebase.database.ServerValue.TIMESTAMP
+  });
+  $("report-modal").classList.remove("open");
+  alert("Thank you. Your report has been sent for review.");
+};
+
+function openPhoto(src) {
+  $("photo-preview-img").src = src;
+  $("photo-download").href = src;
+  $("photo-download").download = "moody-photo-" + Date.now() + ".jpg";
+  $("photo-modal").classList.add("open");
+}
+$("photo-close").onclick = () => $("photo-modal").classList.remove("open");
+$("photo-modal").onclick = e => { if (e.target === $("photo-modal")) $("photo-modal").classList.remove("open"); };
+window.openPhoto = openPhoto;
+
+const THEMES = ["light", "dark", "lavender"];
+let themeIdx = Math.max(0, THEMES.indexOf(localStorage.getItem("moody_theme") || "light"));
+function applyTheme(t) {
+  if (t === "light") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+  localStorage.setItem("moody_theme", t);
+}
+applyTheme(THEMES[themeIdx]);
+$("theme-toggle").onclick = () => { themeIdx = (themeIdx + 1) % THEMES.length; applyTheme(THEMES[themeIdx]); };
+
+$("forgot-pass").onclick = async () => {
+  const email = $("auth-email").value.trim();
+  if (!email) return toast("auth-error", "Enter your email address above first, then click Forgot password.");
+  try {
+    await auth.sendPasswordResetEmail(email);
+    toast("auth-error", "Password reset link sent to " + email + " (check Spam folder too).");
+  } catch (e) {
+    toast("auth-error", e.message);
+  }
+};
+
+window.openReport = openReport;
+</script>
+</body>
+</html>

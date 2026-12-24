@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f5f2">
 <title>Moody — powered by ADL</title>
 <link rel="manifest" href="manifest.json">
@@ -47,6 +47,9 @@ input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px
 .sel-bar{background:var(--soft);border:1px solid var(--sage);border-radius:12px;padding:8px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 footer{text-align:center;color:var(--muted);font-size:.78rem;padding:20px}
 @media(max-width:720px){.layout{grid-template-columns:1fr}.sidebar{position:static}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.sidebar .card{padding:10px}.sidebar .profile-summary{display:none}.grid2{grid-template-columns:1fr}main{margin-top:14px}.chat-window{height:55vh}}
+body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
+.chat-window{-webkit-overflow-scrolling:touch;contain:content}
+.message,.post{content-visibility:auto;contain-intrinsic-size:auto 90px}
 </style>
 </head>
 <body>
@@ -61,7 +64,7 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:20px}
   </div>
 </header>
 <main>
-<section id="auth-screen" class="screen active">
+<section id="auth-screen" class="screen">
   <div class="card" style="max-width:560px;margin:5vh auto">
     <div class="gita">“Pain and pleasure are passing seasons. They arrive, they fade; stand steady through both.”<br><b>— Bhagavad Gita 2.14</b></div>
     <h1>A calm space to connect.</h1>
@@ -536,34 +539,38 @@ if ("serviceWorker" in navigator) {
 
 function updateNotifBtn() {
   const btn = $("notif-perm-btn");
-  if (!btn || !("Notification" in window)) return;
-  if (Notification.permission === "granted") {
-    btn.textContent = "🔔 On";
-  } else if (Notification.permission === "denied") {
-    btn.textContent = "🔕 Blocked";
-  } else {
-    btn.textContent = "🔔 Alerts";
+  if (!btn) return;
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications) {
+    btn.textContent = "🔔 Native";
+    return;
   }
+  if (!("Notification" in window)) return;
+  btn.textContent = Notification.permission === "granted" ? "🔔 On" : (Notification.permission === "denied" ? "🔕 Blocked" : "🔔 Alerts");
 }
 
-$("notif-perm-btn").onclick = async () => {
-  if (!("Notification" in window)) {
-    return alert("Notifications are not supported on this browser.");
-  }
-  const perm = await Notification.requestPermission();
-  updateNotifBtn();
+async function registerNativePush(uid) {
+  const Push = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications;
+  if (!Push || !uid) return;
+  const perm = await Push.requestPermissions();
+  if (perm.receive !== "granted") return;
+  await Push.register();
+  Push.addListener("registration", token => {
+    db.ref("fcmTokens/" + uid + "/" + token.value.slice(-16)).set(token.value);
+  });
+  Push.addListener("pushNotificationReceived", n => {
+    showBanner(n.title || "Moody", n.body || "New message");
+  });
+}
+
 let deferredInstallPrompt = null;
-const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true || !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 if (isStandalone && $("install-app-btn")) $("install-app-btn").classList.add("hidden");
+
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
   deferredInstallPrompt = e;
   if (!isStandalone && $("install-app-btn")) $("install-app-btn").classList.remove("hidden");
 });
-
-if (!isStandalone && /iPhone|iPad|iPod/i.test(navigator.userAgent) && $("install-app-btn")) {
-  $("install-app-btn").classList.remove("hidden");
-}
 
 $("install-app-btn").onclick = async () => {
   if (deferredInstallPrompt) {
@@ -571,48 +578,36 @@ $("install-app-btn").onclick = async () => {
     const { outcome } = await deferredInstallPrompt.userChoice;
     if (outcome === "accepted") $("install-app-btn").classList.add("hidden");
     deferredInstallPrompt = null;
-  } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-    alert("To install Moody on iPhone/iPad:\n1. Tap the Share button (□↑) in Safari.\n2. Scroll down and tap 'Add to Home Screen'.");
   } else {
-    alert("To install Moody:\nTap your browser menu (⋮) and select 'Install app' or 'Add to Home screen'.");
+    alert("Install the Moody APK or use your browser menu → Add to Home screen.");
   }
 };
 
-window.addEventListener("appinstalled", () => {
-  if ($("install-app-btn")) $("install-app-btn").classList.add("hidden");
-});
-  if (perm === "granted") {
-    alert("Phone notifications enabled! You will receive alerts for unmuted chats.");
-  } else {
-    alert("Please allow notifications in your browser/phone settings to receive alerts.");
+$("notif-perm-btn").onclick = async () => {
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications) {
+    if (user) await registerNativePush(user.uid);
+    return;
   }
+  if (!("Notification" in window)) return alert("Notifications are not supported here.");
+  const perm = await Notification.requestPermission();
+  updateNotifBtn();
+  if (perm === "granted") alert("Notifications enabled!");
 };
 updateNotifBtn();
 
 function showBanner(title, text, onClick) {
-  const b = $("toast-notify");
+  const b = $("notif-toast");
+  if (!b) return;
   b.innerHTML = "<b>" + esc(title) + "</b><div style='font-size:.84rem;margin-top:2px'>" + esc(text) + "</div>";
   b.classList.remove("hidden");
   b.onclick = () => {
     b.classList.add("hidden");
     if (onClick) onClick();
   };
-  setTimeout(() => b.classList.add("hidden"), 4500);
-
-  if ("Notification" in window && Notification.permission === "granted") {
-    const opts = {
-      body: text,
-      tag: "moody-msg-" + title,
-      renotify: true
-    };
-    if (swReg && swReg.showNotification) {
-      swReg.showNotification(title, opts);
-    } else {
-      new Notification(title, opts);
-    }
-  }
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => b.classList.add("hidden"), 4500);
 }
-function showScreen(name) {
+
   document.querySelectorAll(".screen").forEach(x => x.classList.remove("active"));
   const target = $("screen-" + name);
   if (target) target.classList.add("active");
@@ -667,20 +662,27 @@ function initFirebase() {
       }
     });
 
-    auth.onAuthStateChanged(async u => {
+      const hadSession = localStorage.getItem("moody_uid");
+    $("auth-screen").classList.toggle("active", !hadSession);
+    $("app-shell").classList.toggle("hidden", !hadSession);
+
+    auth.onAuthStateChanged(u => {
       user = u;
       if (!u) {
+        localStorage.removeItem("moody_uid");
         $("auth-screen").classList.add("active");
         $("app-shell").classList.add("hidden");
         return;
       }
-      await ensureProfile(u);
-      startGlobalListeners();
+      localStorage.setItem("moody_uid", u.uid);
       $("auth-screen").classList.remove("active");
       $("app-shell").classList.remove("hidden");
+      startGlobalListeners();
+      ensureProfile(u);
+      registerNativePush(u.uid);
       showScreen("home");
-      renderProfile();
     });
+
   } catch (e) {
     $("connection").textContent = "Firebase setup error";
     toast("auth-error", e.message);
@@ -1491,33 +1493,39 @@ $("sel-forward-btn").onclick = () => {
   openForwardModal(items);
 };
 
-async function openChat(id, p) {
-  try {
-    const [b1, b2] = await Promise.all([
-      db.ref("blocks/" + id + "/" + user.uid).once("value"),
-      db.ref("blocks/" + user.uid + "/" + id).once("value")
-    ]);
-    if (b1.exists() || b2.exists()) {
-      return alert("This conversation is unavailable because one account has blocked the other.");
-    }
-  } catch (e) {}
-
+function openChat(id, p) {
   const cid = chatId(user.uid, id);
-  activeChat = {isGroup: false, cid, uid: id, profile: p || {}};
+  activeChat = { isGroup: false, cid, uid: id, profile: p || {} };
   exitSelectionMode();
   $("convo-header").classList.add("hidden");
   $("conversation-list").classList.add("hidden");
   $("archived-list").classList.add("hidden");
   $("private-chat").classList.remove("hidden");
-
   $("menu-save-contact").classList.remove("hidden");
   $("menu-group-info").classList.add("hidden");
   $("menu-block-chat").classList.remove("hidden");
 
-  await db.ref("userChats/" + user.uid + "/" + cid + "/unreadCount").set(0);
+  const cachedHtml = localStorage.getItem("moody_html_" + cid);
+  if (cachedHtml) {
+    $("private-chat-window").innerHTML = cachedHtml;
+    $("private-chat-window").scrollTop = $("private-chat-window").scrollHeight;
+  }
+
   updateChatHeader();
   listenMessages();
+
+  db.ref("userChats/" + user.uid + "/" + cid + "/unreadCount").set(0);
+  Promise.all([
+    db.ref("blocks/" + id + "/" + user.uid).once("value"),
+    db.ref("blocks/" + user.uid + "/" + id).once("value")
+  ]).then(([b1, b2]) => {
+    if (activeChat && activeChat.cid === cid && (b1.exists() || b2.exists())) {
+      $("close-chat").click();
+      alert("This conversation is unavailable because one account has blocked the other.");
+    }
+  }).catch(() => {});
 }
+
 
 async function openGroupChat(groupId) {
   const gSnap = await db.ref("groups/" + groupId).once("value");
@@ -1666,7 +1674,7 @@ async function listenMessages() {
     }
   });
 
-  chatListener = ref.limitToLast(100).on("value", s => {
+  chatListener = ref.limitToLast(35).on("value", s => {
     const raw = s.val() || {};
     const msgs = Object.entries(raw)
       .map(([id, m]) => ({id, ...m}))
@@ -1716,6 +1724,8 @@ async function listenMessages() {
     }).join("") || '<div class="empty">Say hello! Hold any message for 2s to multi-select.</div>';
 
     $("private-chat-window").scrollTop = $("private-chat-window").scrollHeight;
+    const html = $("private-chat-window").innerHTML;
+    if (html.length < 50000) localStorage.setItem("moody_html_" + activeChat.cid, html);
 
     msgs.forEach(m => {
       const box = document.querySelector('[data-msg-id="' + m.id + '"]');
@@ -1744,7 +1754,7 @@ async function listenMessages() {
         await db.ref(path + "/" + m.id + "/openedBy/" + user.uid).set(true);
         let otHtml = "";
         if (m.type === "text") otHtml = '<p style="font-size:1.1rem;white-space:pre-wrap">' + esc(m.text) + '</p>';
-        else if (m.type === "image") otHtml = '<img class="feed-media" src="' + esc(m.url) + '" alt="One-time photo">';
+        else if (m.type === "image") otHtml = '<img class="feed-media" loading="lazy" decoding="async" src="' + esc(m.url) + '" alt="One-time photo">';
         else if (m.type === "video") otHtml = '<video class="feed-media" controls autoplay playsinline src="' + esc(m.url) + '"></video>';
         else if (m.type === "audio") otHtml = '<audio controls autoplay src="' + esc(m.url) + '"></audio>';
         $("ot-body").innerHTML = otHtml;

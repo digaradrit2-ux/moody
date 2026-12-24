@@ -2397,30 +2397,28 @@ $("forgot-pass").onclick = async () => {
 
 window.openReport = openReport;
 </script>
+<script src="fb/app.js"></script>
+<script src="fb/auth.js"></script>
+<script src="fb/database.js"></script>
+<script src="fb/storage.js"></script>
 <script>
   (function () {
     function repairLayoutAndShow(screenName) {
       var shell = document.getElementById("app-shell");
-      if (!shell) return;
-      shell.classList.remove("hidden");
+      if (!shell || shell.classList.contains("hidden")) return;
       shell.style.display = "block";
 
       var target = document.getElementById("screen-" + (screenName || "home"));
       var allScreens = document.querySelectorAll("[id^='screen-']");
       for (var k = 0; k < allScreens.length; k++) {
         var el = allScreens[k];
-        var isTarget = (el === target);
+        var isTarget = el === target;
         el.classList.toggle("active", isTarget);
         el.style.display = isTarget ? "block" : "none";
         if (isTarget && el.parentElement) {
           el.parentElement.classList.remove("hidden");
           el.parentElement.style.display = "block";
         }
-      }
-
-      var f = document.querySelector("footer");
-      if (f) {
-        f.textContent = "Screen: " + (screenName || "home") + " | found:" + (!!target) + " | h:" + (target ? target.offsetHeight : 0);
       }
     }
 
@@ -2431,29 +2429,12 @@ window.openReport = openReport;
       repairLayoutAndShow(name);
     }, true);
 
-    var base = "https://" + "www.gstatic" + ".com/firebasejs/10.7.0/";
-    var files = [
-      "firebase-app-compat.js",
-      "firebase-auth-compat.js",
-      "firebase-database-compat.js",
-      "firebase-storage-compat.js"
-    ];
-    var i = 0;
-    function loadNext() {
-      if (i >= files.length) {
-        if (typeof initFirebase === "function") initFirebase();
-        setTimeout(function () { repairLayoutAndShow("home"); }, 400);
-        return;
-      }
-      var s = document.createElement("script");
-      s.src = base + files[i++];
-      s.onload = loadNext;
-      s.onerror = function () {
-        document.getElementById("connection").textContent = "Failed: " + s.src;
-      };
-      document.body.appendChild(s);
+    if (typeof initFirebase === "function") {
+      initFirebase();
+      setTimeout(function () { repairLayoutAndShow("home"); }, 300);
+    } else {
+      document.getElementById("connection").textContent = "initFirebase missing";
     }
-    loadNext();
   })();
 </script>
 </body>

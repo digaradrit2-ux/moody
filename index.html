@@ -2401,37 +2401,38 @@ window.openReport = openReport;
 <script src="fb/auth.js"></script>
 <script src="fb/database.js"></script>
 <script src="fb/storage.js"></script>
-<script>
+  <script>
   (function () {
-    function repairLayoutAndShow(screenName) {
-      var shell = document.getElementById("app-shell");
-      if (!shell || shell.classList.contains("hidden")) return;
-      shell.style.display = "block";
-
-      var target = document.getElementById("screen-" + (screenName || "home"));
-      var allScreens = document.querySelectorAll("[id^='screen-']");
-      for (var k = 0; k < allScreens.length; k++) {
-        var el = allScreens[k];
-        var isTarget = el === target;
-        el.classList.toggle("active", isTarget);
-        el.style.display = isTarget ? "block" : "none";
-        if (isTarget && el.parentElement) {
-          el.parentElement.classList.remove("hidden");
-          el.parentElement.style.display = "block";
-        }
-      }
+    function fillProfileFast() {
+      if (typeof myProfile !== "object" || !myProfile) return;
+      var n = document.getElementById("profile-name");
+      var nh = document.getElementById("profile-name-heading");
+      var b = document.getElementById("profile-bio");
+      var bh = document.getElementById("profile-bio-heading");
+      var av = document.getElementById("profile-avatar");
+      if (n && !n.value) n.value = myProfile.displayName || "";
+      if (nh) nh.textContent = myProfile.displayName || "Your profile";
+      if (b && !b.value) b.value = myProfile.bio || "";
+      if (bh) bh.textContent = myProfile.bio || "";
+      if (av && typeof avatarUrl === "function") av.src = avatarUrl(myProfile);
     }
 
     document.addEventListener("click", function (e) {
       var navBtn = e.target.closest("[data-screen], [data-goto]");
       if (!navBtn) return;
       var name = navBtn.getAttribute("data-screen") || navBtn.getAttribute("data-goto");
-      repairLayoutAndShow(name);
-    }, true);
+      document.querySelectorAll("[id^='screen-']").forEach(function (el) {
+        el.style.display = "";
+      });
+      if (typeof showScreen === "function") showScreen(name);
+      if (name === "profile") {
+        fillProfileFast();
+        if (typeof renderProfile === "function") renderProfile();
+      }
+    });
 
     if (typeof initFirebase === "function") {
       initFirebase();
-      setTimeout(function () { repairLayoutAndShow("home"); }, 300);
     } else {
       document.getElementById("connection").textContent = "initFirebase missing";
     }

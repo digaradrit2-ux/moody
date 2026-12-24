@@ -50,6 +50,10 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:20px}
 body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
 .chat-window{-webkit-overflow-scrolling:touch;contain:content}
 .message,.post{content-visibility:auto;contain-intrinsic-size:auto 90px}
+  html,body{max-width:100%;overflow-x:hidden}
+header{padding-top:calc(16px + env(safe-area-inset-top));flex-wrap:wrap}
+.layout,.layout>div,.sidebar,.card{min-width:0;max-width:100%}
+@media(max-width:720px){.layout{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -2395,6 +2399,14 @@ window.openReport = openReport;
 </script>
 <script>
   (function () {
+        window.addEventListener("error", function (e) {
+      var f = document.querySelector("footer");
+      if (f) f.textContent = "JS Error L" + e.lineno + ": " + e.message;
+    });
+    window.addEventListener("unhandledrejection", function (e) {
+      var f = document.querySelector("footer");
+      if (f) f.textContent = "Async Error: " + ((e.reason && e.reason.message) || e.reason);
+    });
     var base = "https://" + "www.gstatic" + ".com/firebasejs/10.7.0/";
     var files = [
       "firebase-app-compat.js",

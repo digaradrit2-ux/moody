@@ -2399,14 +2399,32 @@ window.openReport = openReport;
 </script>
 <script>
   (function () {
-        window.addEventListener("error", function (e) {
-      var f = document.querySelector("footer");
-      if (f) f.textContent = "JS Error L" + e.lineno + ": " + e.message;
+    function forceVisibleScreen() {
+      var shell = document.getElementById("app-shell");
+      var authEl = document.getElementById("auth-screen");
+      if (shell && !shell.classList.contains("hidden")) {
+        var anyActive = document.querySelector("#app-shell .screen.active");
+        if (!anyActive) {
+          var home = document.getElementById("screen-home");
+          if (home) home.classList.add("active");
+        }
+      } else if (authEl) {
+        authEl.classList.add("active");
+      }
+    }
+
+    document.addEventListener("click", function (e) {
+      var navBtn = e.target.closest("[data-screen]");
+      if (!navBtn) return;
+      var name = navBtn.getAttribute("data-screen");
+      document.querySelectorAll("#app-shell .screen").forEach(function (s) {
+        s.classList.toggle("active", s.id === "screen-" + name);
+      });
+      document.querySelectorAll("[data-screen]").forEach(function (b) {
+        b.classList.toggle("active", b === navBtn);
+      });
     });
-    window.addEventListener("unhandledrejection", function (e) {
-      var f = document.querySelector("footer");
-      if (f) f.textContent = "Async Error: " + ((e.reason && e.reason.message) || e.reason);
-    });
+
     var base = "https://" + "www.gstatic" + ".com/firebasejs/10.7.0/";
     var files = [
       "firebase-app-compat.js",
@@ -2419,10 +2437,8 @@ window.openReport = openReport;
       if (i >= files.length) {
         if (typeof initFirebase === "function") {
           initFirebase();
-        } else {
-          document.getElementById("auth-screen").classList.add("active");
-          document.getElementById("connection").textContent = "Syntax error in script above";
         }
+        setTimeout(forceVisibleScreen, 300);
         return;
       }
       var s = document.createElement("script");
@@ -2430,6 +2446,7 @@ window.openReport = openReport;
       s.onload = loadNext;
       s.onerror = function () {
         document.getElementById("connection").textContent = "Failed: " + s.src;
+        forceVisibleScreen();
       };
       document.body.appendChild(s);
     }

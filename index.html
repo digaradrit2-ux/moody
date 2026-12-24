@@ -64,7 +64,7 @@ body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
   </div>
 </header>
 <main>
-<section id="auth-screen" class="screen">
+<section id="auth-screen" class="screen active">
   <div class="card" style="max-width:560px;margin:5vh auto">
     <div class="gita">“Pain and pleasure are passing seasons. They arrive, they fade; stand steady through both.”<br><b>— Bhagavad Gita 2.14</b></div>
     <h1>A calm space to connect.</h1>
@@ -617,7 +617,7 @@ function showBanner(title, text, onClick) {
   if (name === "messages") loadConversations();
   if (name === "profile") renderProfile();
   if (name === "home") loadStatuses();
-}
+
 
 function renderEmotions(target) {
   const container = $(target);
@@ -645,7 +645,7 @@ function initFirebase() {
 
   try {
     if (typeof firebase === "undefined") {
-      throw new Error("Firebase SDK failed to load. Check your internet connection.");
+      throw new Error("Firebase SDK missing at bottom of index.html");
     }
     app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
     auth = firebase.auth();
@@ -657,12 +657,12 @@ function initFirebase() {
       $("connection").textContent = connected ? "● Live sync" : "○ Offline";
       if (connected && user) {
         const pRef = db.ref("profiles/" + user.uid);
-        pRef.update({online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP});
-        pRef.onDisconnect().update({online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP});
+        pRef.update({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP });
+        pRef.onDisconnect().update({ online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP });
       }
     });
 
-      const hadSession = localStorage.getItem("moody_uid");
+    const hadSession = localStorage.getItem("moody_uid");
     $("auth-screen").classList.toggle("active", !hadSession);
     $("app-shell").classList.toggle("hidden", !hadSession);
 
@@ -679,15 +679,18 @@ function initFirebase() {
       $("app-shell").classList.remove("hidden");
       startGlobalListeners();
       ensureProfile(u);
-      registerNativePush(u.uid);
+      try {
+        if (typeof registerNativePush === "function") registerNativePush(u.uid);
+      } catch (e) {}
       showScreen("home");
     });
-
   } catch (e) {
-    $("connection").textContent = "Firebase setup error";
+    $("auth-screen").classList.add("active");
+    $("connection").textContent = "Error: " + e.message;
     toast("auth-error", e.message);
   }
 }
+
 
 let authMode = "signup";
 document.querySelectorAll("[data-auth-tab]").forEach(b => {
@@ -2389,6 +2392,18 @@ $("forgot-pass").onclick = async () => {
 };
 
 window.openReport = openReport;
+</script>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+<script>
+  if (typeof initFirebase === "function") {
+    initFirebase();
+  } else {
+    document.getElementById("auth-screen").classList.add("active");
+    document.getElementById("connection").textContent = "Syntax error in script above";
+  }
 </script>
 </body>
 </html>

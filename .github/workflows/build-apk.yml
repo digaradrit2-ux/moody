@@ -22,16 +22,19 @@ jobs:
 
       - name: Prepare www folder and build Android project
         run: |
+          rm -rf www android
           mkdir -p www
-          if [ -f index.html ]; then cp index.html www/index.html; fi
+          cp index.html www/index.html
           if [ -f icon-192.png ]; then cp icon-192.png www/icon-192.png; fi
           if [ -f icon-512.png ]; then cp icon-512.png www/icon-512.png; fi
+          ls -lh www
           npm install
           npx cap add android
           if [ -f google-services.json ]; then
             cp google-services.json android/app/google-services.json
           fi
           npx cap sync android
+          ls -lh android/app/src/main/assets/public
 
       - name: Build debug APK
         working-directory: android

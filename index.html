@@ -2399,31 +2399,37 @@ window.openReport = openReport;
 </script>
 <script>
   (function () {
-    function forceVisibleScreen() {
+    function repairLayoutAndShow(screenName) {
       var shell = document.getElementById("app-shell");
-      var authEl = document.getElementById("auth-screen");
-      if (shell && !shell.classList.contains("hidden")) {
-        var anyActive = document.querySelector("#app-shell .screen.active");
-        if (!anyActive) {
-          var home = document.getElementById("screen-home");
-          if (home) home.classList.add("active");
+      if (!shell) return;
+      shell.classList.remove("hidden");
+      shell.style.display = "block";
+
+      var target = document.getElementById("screen-" + (screenName || "home"));
+      var allScreens = document.querySelectorAll("[id^='screen-']");
+      for (var k = 0; k < allScreens.length; k++) {
+        var el = allScreens[k];
+        var isTarget = (el === target);
+        el.classList.toggle("active", isTarget);
+        el.style.display = isTarget ? "block" : "none";
+        if (isTarget && el.parentElement) {
+          el.parentElement.classList.remove("hidden");
+          el.parentElement.style.display = "block";
         }
-      } else if (authEl) {
-        authEl.classList.add("active");
+      }
+
+      var f = document.querySelector("footer");
+      if (f) {
+        f.textContent = "Screen: " + (screenName || "home") + " | found:" + (!!target) + " | h:" + (target ? target.offsetHeight : 0);
       }
     }
 
     document.addEventListener("click", function (e) {
-      var navBtn = e.target.closest("[data-screen]");
+      var navBtn = e.target.closest("[data-screen], [data-goto]");
       if (!navBtn) return;
-      var name = navBtn.getAttribute("data-screen");
-      document.querySelectorAll("#app-shell .screen").forEach(function (s) {
-        s.classList.toggle("active", s.id === "screen-" + name);
-      });
-      document.querySelectorAll("[data-screen]").forEach(function (b) {
-        b.classList.toggle("active", b === navBtn);
-      });
-    });
+      var name = navBtn.getAttribute("data-screen") || navBtn.getAttribute("data-goto");
+      repairLayoutAndShow(name);
+    }, true);
 
     var base = "https://" + "www.gstatic" + ".com/firebasejs/10.7.0/";
     var files = [
@@ -2435,10 +2441,8 @@ window.openReport = openReport;
     var i = 0;
     function loadNext() {
       if (i >= files.length) {
-        if (typeof initFirebase === "function") {
-          initFirebase();
-        }
-        setTimeout(forceVisibleScreen, 300);
+        if (typeof initFirebase === "function") initFirebase();
+        setTimeout(function () { repairLayoutAndShow("home"); }, 400);
         return;
       }
       var s = document.createElement("script");
@@ -2446,7 +2450,6 @@ window.openReport = openReport;
       s.onload = loadNext;
       s.onerror = function () {
         document.getElementById("connection").textContent = "Failed: " + s.src;
-        forceVisibleScreen();
       };
       document.body.appendChild(s);
     }

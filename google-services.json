@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "356272236409",
+    "firebase_url": "https://retrive-my-acc-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "retrive-my-acc",
+    "storage_bucket": "retrive-my-acc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:356272236409:android:3b714b58cf506fe615b1a8",
+        "android_client_info": {
+          "package_name": "com.adl.moody"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "356272236409-fm1e89e458uoe4fsd0a34i6m0tg4iaan.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJYVJ9-6ZHCM5uLdrOSLHwr4Tt-SySFSs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "356272236409-fm1e89e458uoe4fsd0a34i6m0tg4iaan.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

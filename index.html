@@ -2393,17 +2393,36 @@ $("forgot-pass").onclick = async () => {
 
 window.openReport = openReport;
 </script>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
 <script>
-  if (typeof initFirebase === "function") {
-    initFirebase();
-  } else {
-    document.getElementById("auth-screen").classList.add("active");
-    document.getElementById("connection").textContent = "Syntax error in script above";
-  }
+  (function () {
+    var base = "https://" + "www.gstatic" + ".com/firebasejs/10.7.0/";
+    var files = [
+      "firebase-app-compat.js",
+      "firebase-auth-compat.js",
+      "firebase-database-compat.js",
+      "firebase-storage-compat.js"
+    ];
+    var i = 0;
+    function loadNext() {
+      if (i >= files.length) {
+        if (typeof initFirebase === "function") {
+          initFirebase();
+        } else {
+          document.getElementById("auth-screen").classList.add("active");
+          document.getElementById("connection").textContent = "Syntax error in script above";
+        }
+        return;
+      }
+      var s = document.createElement("script");
+      s.src = base + files[i++];
+      s.onload = loadNext;
+      s.onerror = function () {
+        document.getElementById("connection").textContent = "Failed: " + s.src;
+      };
+      document.body.appendChild(s);
+    }
+    loadNext();
+  })();
 </script>
 </body>
 </html>
